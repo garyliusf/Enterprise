@@ -73,7 +73,7 @@ def asset(rel, page_dir=R_DIR):
 # ── CSS ───────────────────────────────────────────────────────────────────────
 PFX = '.solution-page.solution-page[data-page="solution"][data-layout="collage"]'
 REVIEW_STYLES = {'theme-review-toggle-style'}
-DEMO = re.compile(r'\.(?:promo-banner|bp-page|hero-preview|template-create|bolt-wrap|bolt-fade|bolt-shimmer|bolt-image-wrap|footer-image-section|rotating-name|hero-cta-button|hero-form-row|hero-email-input|card-form-strip|footer-form-row|footer-email-input|logo-train|logo-track|logo-item|logos-section|logos-label|sc-theme-switch|sc-pages|mkt-nav|site-footer|hv-switch)(?![\w-])|#bolt-wordmark-img|#bolt-shimmer-canvas|#modal-|body\.bp-page|(?<!:not\()\[data-hv="[ac]"\]')
+DEMO = re.compile(r'\.(?:promo-banner|bp-page|hero-preview|template-create|bolt-wrap|bolt-fade|bolt-shimmer|bolt-image-wrap|footer-image-section|rotating-name|hero-cta-button|hero-form-row|hero-email-input|card-form-strip|footer-form-row|footer-email-input|logo-train|logo-track|logo-item|logos-section|logos-label|sc-theme-switch|sc-pages|mkt-nav|site-footer|hv-switch)(?![\w-])|#bolt-wordmark-img|#bolt-shimmer-canvas|#modal-|\.hero-video-area\s+(?:iframe|video)|body\.bp-page|(?<!:not\()\[data-hv="[ac]"\]')
 DROP_WHOLE = re.compile(r'^(?::root|\*|html|\.sr-only)$')
 
 styles = [(m.group(1), m.group(2)) for m in re.finditer(r'<style(?: id="([^"]*)")?[^>]*>(.*?)</style>', R, re.S)]
