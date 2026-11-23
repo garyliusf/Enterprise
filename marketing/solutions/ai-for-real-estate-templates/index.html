@@ -6804,7 +6804,12 @@ window.addEventListener('load', function () {
     shownK = n; leaving = false;
     if (!ptext) return;
     ptext.classList.remove('is-leaving');
-    ptext.innerHTML = (cards[n].dataset.prompt || '').split(' ').map(function (w, i) { return '<span class="re-deck-word" style="--i:' + i + '">' + w + '</span>'; }).join(' ');
+    /* words as text nodes: the prompt is CMS copy in production, never markup */
+    ptext.textContent = '';
+    (cards[n].dataset.prompt || '').split(' ').forEach(function (w, i) {
+      if (i) ptext.appendChild(document.createTextNode(' '));
+      var sp = document.createElement('span'); sp.className = 're-deck-word'; sp.style.setProperty('--i', i); sp.textContent = w; ptext.appendChild(sp);
+    });
   }
   /* click a template behind the front one and it comes forward (Gary, 2026-11-16): every card glides from wherever it
      is to its slot in the new order, the prompt swaps with it, and the loop carries on from that card's beat */
