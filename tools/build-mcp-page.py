@@ -84,10 +84,10 @@ def node(x, y, w, h, i, name, path, color, uid, fs):
 def tnode(tx, ty, S, i, name, path, color, uid, fs):
     """an app-icon tile centred on (tx, ty), S across, the name under it"""
     g = '<g class="mcp-node" style="--i:%d">' % i
-    if path is None:
-        q = S * 0.42
-        for k in range(3):
-            g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-more-dot" style="--k:%d"/>' % (tx - q * 1.25 + k * q * 0.75 - q / 2 + q * 0.25, ty - q / 2, q, q, q * 0.28, k)
+    if path is None:   # a tile like the others, dashed and empty but for three dots, centred over its label
+        g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-tile mcp-node-tile--more"/>' % (tx - S / 2, ty - S / 2, S, S, S * 0.28)
+        for k in (-1, 0, 1):
+            g += '<circle cx="%g" cy="%g" r="%g" class="mcp-more-dot"/>' % (tx + k * S * 0.17, ty, S * 0.05)
     else:
         vb, inner = logo_inner(path, uid)
         g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-tile"/>' % (tx - S / 2, ty - S / 2, S, S, S * 0.28)
@@ -405,7 +405,8 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-node-box { fill: #0e1430; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
 .mcp-node-dot { fill: #fff; stroke: rgba(124,160,230,0.5); stroke-width: 1; filter: drop-shadow(0 6px 14px rgba(10,20,50,0.35)); }
 .mcp-line--more { stroke-dasharray: 2 6; stroke-linecap: round; }
-.mcp-more-dot { fill: #0e1430; stroke: rgba(124,160,230,0.5); stroke-width: 1; opacity: calc(1 - var(--k) * 0.28); }
+.mcp-node-tile--more { fill: rgba(124,160,230,0.08); stroke: rgba(124,160,230,0.6); stroke-dasharray: 4 4; filter: none; }
+.mcp-more-dot { fill: rgba(124,160,230,0.9); stroke: none; }
 .mcp-node-txt { fill: #fff; font-family: var(--sc-font-sans, sans-serif); font-weight: 600; }
 .mcp-node-txt--more { fill: rgba(124,160,230,0.9); font-weight: 500; }
 .mcp-node-txt--under { fill: #0e1430; font-weight: 600; }
