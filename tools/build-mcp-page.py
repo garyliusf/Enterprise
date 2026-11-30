@@ -44,27 +44,93 @@ out = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1)
 sub1(r'<h1 class="hero-h1">.*?</h1>\s*<p class="hero-subtitle">.*?</p>',
      '<h1 class="hero-h1">Bolt, inside the <span class="hero-h1-kw">assistant</span> you already use</h1>  <p class="hero-subtitle">%s</p>' % E(DESC))
 sub1(r'(<div class="hero-cta-stack">\s*<div class="hero-btn-group">\s*<a href=")[^"]*(" class="hero-btn-primary">.*?<span>)[^<]*(</span><span>)[^<]*', lambda m: m.group(1) + '#request' + m.group(2) + 'Request access' + m.group(3) + 'Request access')
-# collage: two people at work + the deck = three client sites, each prompt a request sent from the assistant
-imgs = list(re.finditer(r'<img class="hero-uc-img" src="[^"]*" alt="[^"]*" style="object-position:[^"]*"', out))
-assert len(imgs) == 2
-for m, (img, alt, pos) in reversed(list(zip(imgs, [('collage-desk', 'A freelancer at her desk with an assistant chat open', '50% 30%'), ('founder-coffee', 'A studio owner checking a site update on his laptop', '50% 25%')]))):
-    out = out[:m.start()] + '<img class="hero-uc-img" src="%s%s.webp" alt="%s" style="object-position:%s"' % (PEOPLE, img, E(alt), pos) + out[m.end():]
-sub1(r'aria-label="Three client projects[^"]*"', 'aria-label="Three client sites updated from an assistant chat with Bolt MCP"')
-DECK = [('sol-bellavista', 0.5, 'Read my notes from the Bella Vista call and add their private dining menu to the site.'),
-        ('sol-pilates', 0.5, 'Here’s the spec we just finished. Build the class pass page in my studio project, and show me the plan first.'),
-        ('sol-ember', 0.5, 'Prices go up in January. Update the shop to match the price sheet I just shared.')]
-cards = re.findall(r'          <div class="re-deck-card".*?</div>\n', out)
-assert len(cards) == 3
-for old, (img, scroll, prompt) in zip(cards, DECK):
-    out = out.replace(old, '          <div class="re-deck-card" data-scroll="%s" data-prompt="%s"><img src="%s%s.webp" alt="" decoding="async"></div>\n' % (scroll, E(prompt), SHOTS, img), 1)
-sub1(r'(<p class="re-deck-prompt-text" id="re-deck-prompt-text">)[^<]*', lambda m: m.group(1) + E(DECK[0][2]))
-# floating cards: a request arrives from Claude, the board moves a project from preview to live
-crm = ('          <div class="hv-tile hv-tile--apps hv-tile--crm rx-ui rx-crm" data-new-name="Bella Vista" data-new-sub="New request">\n            <div class="rx-cols">\n'
-       '              <div class="rx-col"><p><span class="rx-stage-dot" style="--d:#F59E0B"></span>Preview <span class="rx-n"><i>2</i><i>1</i></span></p><div class="rx-deal rx-deal--hot"><span class="rx-deal-txt"><b>Bluebird Dental</b><small><span class="rx-sw"><i>2 files changed</i><i>Published</i></span></small></span></div><div class="rx-deal"><span class="rx-deal-txt"><b>Harbor Yoga</b><small>Plan ready</small></span></div></div>\n'
-       '              <div class="rx-col"><p><span class="rx-stage-dot" style="--d:#0d9b7a"></span>Live <span class="rx-n"><i>1</i><i>2</i></span></p><div class="rx-deal"><span class="rx-deal-txt"><b>Ember &amp; Oak</b><small>Prices updated</small></span></div></div>\n'
-       '            </div>\n          </div>\n')
-sub1(r'          <div class="hv-tile hv-tile--apps.*?\n          </div>\n(?=          <div class="hv-tile hv-toast)', crm)
-sub1(r'(<div class="hv-tile hv-toast hv-tile--inq"><b>)[^<]*', lambda m: m.group(1) + 'Claude')
+# hero (Gary, 2026-11-30): a centred vertical stack, and in place of the photo collage a hub — Bolt in the middle,
+# lines running out to the assistants people already use (their logos), light travelling along each line into Bolt
+def logo_inner(path, uid):
+    t = open(os.path.join(ROOT, path)).read()
+    vb = re.search(r'viewBox="([^"]+)"', t).group(1)
+    inner = re.sub(r'^.*?<svg[^>]*>|</svg>\s*$', '', t, flags=re.S)
+    inner = re.sub(r'<title>.*?</title>', '', inner)
+    inner = inner.replace('lobe-icons-cursorundefined', 'mcp-cur-' + uid)
+    return vb, inner
+BOLT = re.search(r'<svg viewBox="0 0 85 24"[^>]*>.*?</svg>', out, re.S).group(0)
+BOLT_INNER = re.sub(r'^<svg[^>]*>|</svg>$', '', BOLT.strip(), flags=re.S)
+TOOLS = [('Claude', 'marketing/images/mcp/claude.svg', '#D97757'), ('ChatGPT', 'marketing/images/mcp/openai.svg', '#111'),
+         ('Claude Code', 'marketing/images/mcp/claude.svg', '#D97757'), ('Cursor', 'marketing/images/mcp/cursor.svg', None),
+         ('Codex', 'marketing/images/mcp/openai.svg', '#111'), ('and more', None, None)]
+def node(x, y, w, h, i, name, path, color, uid, fs):
+    r = h / 2
+    g = '<g class="mcp-node" style="--i:%d">' % i
+    if path is None:
+        g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-box mcp-node-box--more"/>' % (x, y, w, h, r)
+        g += '<text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--more" text-anchor="middle" style="font-size:%gpx">+ %s</text>' % (x + w / 2, y + h / 2 + fs * 0.36, fs, name)
+        return g + '</g>'
+    vb, inner = logo_inner(path, uid)
+    ic = h - 14
+    g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-box"/>' % (x, y, w, h, r)
+    g += '<circle cx="%g" cy="%g" r="%g" fill="#fff"/>' % (x + 7 + ic / 2, y + h / 2, ic / 2)
+    pad = ic * 0.22
+    g += '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"%s>%s</svg>' % (x + 7 + pad, y + 7 + pad, ic - 2 * pad, ic - 2 * pad, vb, ' fill="%s"' % color if color else '', inner)
+    g += '<text x="%g" y="%g" class="mcp-node-txt" style="font-size:%gpx">%s</text>' % (x + 7 + ic + 10, y + h / 2 + fs * 0.36, fs, name)
+    return g + '</g>'
+def snode(x, y, w, h, i, name, path, color, uid, fs):
+    """phones: a logo circle with the name under it"""
+    c = 22
+    g = '<g class="mcp-node" style="--i:%d">' % i
+    cx0, cy0 = x + w / 2, y + c
+    if path is None:
+        g += '<circle cx="%g" cy="%g" r="%g" class="mcp-node-box mcp-node-box--more"/><text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--more" text-anchor="middle" style="font-size:16px">+</text>' % (cx0, cy0, c, cx0, cy0 + 6)
+    else:
+        vb, inner = logo_inner(path, uid)
+        g += '<circle cx="%g" cy="%g" r="%g" class="mcp-node-dot"/>' % (cx0, cy0, c)
+        g += '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"%s>%s</svg>' % (cx0 - 11, cy0 - 11, 22, 22, vb, ' fill="%s"' % color if color else '', inner)
+    g += '<text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--under" text-anchor="middle" style="font-size:%gpx">%s</text>' % (cx0, y + 2 * c + 17, fs, name)
+    return g + '</g>'
+def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, stacked=False):
+    """nodes: (x, y, w, h, anchor_x, anchor_y, end_x, end_y) per tool, in TOOLS order"""
+    bh = bw
+    paths, pulses, groups = [], [], []
+    for i, (n, t) in enumerate(zip(nodes, TOOLS)):
+        x, y, w, h, ax, ay, ex, ey = n
+        if abs(ex - ax) > abs(ey - ay):   # horizontal run
+            mx = (ax + ex) / 2
+            d = 'M%g %g C%g %g %g %g %g %g' % (ax, ay, mx, ay, mx, ey, ex, ey)
+        else:
+            my = (ay + ey) / 2
+            d = 'M%g %g C%g %g %g %g %g %g' % (ax, ay, ax, my, ex, my, ex, ey)
+        paths.append('<path d="%s" class="mcp-line"/>' % d)
+        pulses.append('<path d="%s" class="mcp-pulse" pathLength="100" style="--i:%d"/>' % (d, i))
+        groups.append((snode if stacked else node)(x, y, w, h, i, t[0], t[1], t[2], uid + str(i), fs))
+    bolt = ('<g class="mcp-bolt"><rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-bolt-box"/>'
+            '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
+            '<svg x="%g" y="%g" width="%g" height="%g" viewBox="0 0 85 24">%s</svg></g>') % (
+        cx - bw / 2, cy - bh / 2, bw, bh, bw * 0.24, cx, cy, bw * 0.62, cx - bw * 0.36, cy - bw * 0.1, bw * 0.72, bw * 0.2, BOLT_INNER)
+    return ('<svg class="mcp-hub-svg %s" viewBox="0 0 %d %d" role="img" aria-label="Bolt MCP connects Bolt to Claude, ChatGPT, Claude Code, Cursor, Codex and more">' % (cls, W, H)
+            + ''.join(paths) + ''.join(pulses) + bolt + ''.join(groups) + '</svg>')
+# desktop: three tools each side
+W, H, cx, cy, bw = 1000, 300, 500, 150, 104
+L = [(60, 22, 190, 56), (40, 122, 210, 56), (60, 222, 190, 56)]
+desk = []
+for k, (x, y, w, h) in enumerate(L):
+    desk.append((x, y, w, h, x + w, y + h / 2, cx - bw / 2, cy - 30 + k * 30))
+for k, (x, y, w, h) in enumerate(L):
+    rx = W - x - w
+    desk.append((rx, y, w, h, rx, y + h / 2, cx + bw / 2, cy - 30 + k * 30))
+hub_desk = hub(W, H, cx, cy, bw, desk, 17, 'd', 'mcp-hub-svg--wide')
+# phones: three tools above, three below (logo circles, names underneath)
+W2, H2, cx2, cy2, bw2 = 360, 420, 180, 210, 84
+mob = []
+for k in range(3):
+    x, y, w, h = k * 120, 6, 120, 68
+    mob.append((x, y, w, h, x + w / 2, y + 70, cx2 - 24 + k * 24, cy2 - bw2 / 2))
+for k in range(3):
+    x, y, w, h = k * 120, H2 - 76, 120, 68
+    mob.append((x, y, w, h, x + w / 2, y - 4, cx2 - 24 + k * 24, cy2 + bw2 / 2))
+hub_mob = hub(W2, H2, cx2, cy2, bw2, mob, 12.5, 'm', 'mcp-hub-svg--narrow', stacked=True)
+HUB = '<div class="mcp-hub">' + hub_desk + hub_mob + '</div>'
+sub1(r'<div class="hero-collage hero-collage--templates">.*?(?=\s*</div>\s*</div>\s*</div>\s*</section>)', HUB)
+out = out.replace('hero-section hero-section--sol hero-section--split', 'hero-section hero-section--sol mcp-hero', 1)
+sub1(r'(<div class="hero-text">)', lambda m: m.group(1) + ' <ul class="mcp-hero-pills"><li>Bolt MCP</li><li>Private beta</li></ul>')
 
 # ── what people do with it: Donald's five requests as numbered cards (the prompts are typed into the assistant, so
 #    the template's timed prompt-box slider over a built site does not fit — Gary, 2026-11-30) ──
@@ -81,29 +147,33 @@ PROMPTS = [('After a client call', 'Read the notes from my call with Bluebird De
             I('<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>'))]
 cards_html = ''.join('<div class="unlock-card" data-chat="%d"> <canvas class="unlock-hover-canvas" aria-hidden="true"></canvas><span class="unlock-num">%02d</span> <div class="unlock-icon">%s</div> <h3 class="unlock-title">%s</h3> <p class="unlock-desc">“%s”</p> </div>'
                      % (i, i + 1, icon, E(l), E(p)) for i, (l, p, icon) in enumerate(PROMPTS))
-# the pinned visual: an assistant chat replaying each request (illustrative tool calls; Donald's hero uses the same three)
-CHATS = [
-  [('list_projects', '"bluebird"', 'bluebird-dental'), ('send_prompt', 'bluebird-dental "Move the new-patient form above the hours…"', 'Done · 2 files changed'), ('publish_project', 'bluebird-dental --target preview', 'Preview is up')],
-  [('list_projects', '"harbor yoga"', 'harbor-yoga'), ('send_prompt', 'harbor-yoga --plan "Build the class pass spec"', 'Plan ready · 4 steps')],
-  [('list_projects', '"ember"', 'ember-and-oak'), ('send_prompt', 'ember-and-oak "January prices from the sheet, closed Dec 26"', 'Done · 3 files changed'), ('publish_project', 'ember-and-oak --target production', 'Live')],
-  [('read_conversation', 'northside-bookings', '142 messages read'), ('send_prompt', 'northside-bookings "The booking form doesn’t send. Find out why and fix it"', 'Fixed · 1 file changed'), ('publish_project', 'northside-bookings --target preview', 'Preview is up')],
-  [('create_project', '"Studio bookings"', 'studio-bookings'), ('send_prompt', 'studio-bookings "An app from this sheet, sign-in for 2 staff"', 'Done · 9 files')],
-]
-TOKENS = ['18k tokens', '6k tokens', '21k tokens', '24k tokens', '41k tokens']
-REPLIES = ['Done. The new-patient form now sits above the opening hours, and the preview is ready for Bluebird to review.',
-           'Here’s Bolt’s plan: a class pass page, a pricing table, checkout and a confirmation email. Approve it and I’ll build it.',
+# the pinned visual: an assistant chat replaying each request in plain language — the person's message with the file
+# they shared, the assistant's short reply, and a small picture of what came back (Gary: no tool calls, no tokens)
+DOC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M9 1.5H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5.5z"/><path d="M9 1.5v4h4"/></svg>'
+CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5"/></svg>'
+ATTACH = ['Call notes · Bluebird Dental', 'Class pass spec', 'Price sheet 2027', None, 'Bookings.xlsx']
+REPLIES = ['Done. The new-patient form is above the opening hours now. Here’s the preview for Bluebird to review.',
+           'Here’s Bolt’s plan for the class pass. Approve it and I’ll build it.',
            'January prices are in and the 26th is marked closed. It’s live.',
-           'The form was posting to an old address. Fixed. Check the preview before it goes live.',
-           'Your bookings app is ready, with sign-in for your two staff and your bookings already in it.']
+           'Found it: the form was sending to an old address. It works again. Check the preview before it goes live.',
+           'Your bookings app is ready. Your two staff can sign in, and your bookings are already in it.']
+def site(tag, label, rows):
+    return '<div class="mcp-res mcp-res--site"><div class="mcp-res-bar"><i></i><i></i><i></i><span>%s</span><b class="mcp-pill">%s</b></div><div class="mcp-res-body">%s</div></div>' % (E(label), tag, rows)
+RESULTS = [
+  site('Preview ready', 'bluebird-dental', '<span class="mcp-sk mcp-sk--hero"></span><span class="mcp-new">New-patient form<i>Name</i><i>Phone</i><em>Book a visit</em></span><span class="mcp-sk mcp-sk--row">Opening hours</span>'),
+  '<div class="mcp-res mcp-res--plan"><p class="mcp-res-title">Plan · class pass <b class="mcp-pill mcp-pill--wait">Waiting for you</b></p><ol><li>Class pass page</li><li>Pricing table</li><li>Checkout</li><li>Confirmation email</li></ol><div class="mcp-res-btns"><em>Approve</em><span>Change something</span></div></div>',
+  site('Live', 'emberandoak.coffee', '<span class="mcp-price"><b>House blend</b><s>$16</s><i>$18</i></span><span class="mcp-price"><b>Single origin</b><s>$19</s><i>$21</i></span><span class="mcp-price"><b>Subscription</b><s>$32</s><i>$35</i></span><span class="mcp-note">Closed Friday, December 26</span>'),
+  site('Preview ready', 'northside-bookings', '<span class="mcp-form"><i>Your name</i><i>Date</i><em>Send request</em></span><span class="mcp-fixed">' + CHECK + 'Requests arrive again</span>'),
+  '<div class="mcp-res mcp-res--app"><div class="mcp-res-bar"><i></i><i></i><i></i><span>Studio bookings</span><b class="mcp-pill">App ready</b></div><div class="mcp-res-body"><span class="mcp-row mcp-row--head"><b>Client</b><b>Class</b><b>Date</b></span><span class="mcp-row"><b>Ana R.</b><b>Reformer</b><b>Mon 9:00</b></span><span class="mcp-row"><b>Theo P.</b><b>Mat</b><b>Tue 18:00</b></span><span class="mcp-row"><b>Jo L.</b><b>Reformer</b><b>Wed 7:30</b></span><span class="mcp-staff"><i>AM</i><i>KS</i>2 staff can sign in</span></div></div>',
+]
 def chat(i, prompt):
-    rows = ''.join('<li class="mcp-step" style="--i:%d"><span class="mcp-call"><b>bolt</b> %s <i>%s</i></span><span class="mcp-ok">✓ %s</span></li>' % (k + 1, E(t), E(arg), E(res)) for k, (t, arg, res) in enumerate(CHATS[i]))
-    n = len(CHATS[i])
+    att = '<span class="mcp-attach">%s%s</span>' % (DOC, E(ATTACH[i])) if ATTACH[i] else ''
     return ('<div class="mcp-chat%s" data-chat="%d"%s>' % (' is-on' if i == 0 else '', i, '' if i == 0 else ' aria-hidden="true"')
-            + '<p class="mcp-msg mcp-msg--you" style="--i:0"><span>You</span>%s</p>' % E(prompt)
-            + '<ul class="mcp-steps">%s</ul>' % rows
-            + '<p class="mcp-msg mcp-msg--ai" style="--i:%d"><span>Claude <em>%s</em></span>%s</p>' % (n + 1, E(TOKENS[i]), E(REPLIES[i]))
+            + '<div class="mcp-msg mcp-msg--you" style="--i:0"><p>%s</p>%s</div>' % (E(prompt), att)
+            + '<div class="mcp-msg mcp-msg--ai" style="--i:1"><p class="mcp-who">Claude <span>with Bolt</span></p><p>%s</p></div>' % E(REPLIES[i])
+            + '<div class="mcp-result" style="--i:2">%s</div>' % RESULTS[i]
             + '</div>')
-visual = ('<div class="mcp-window sc-on-dark" aria-label="An assistant chat replaying the request in view"><div class="mcp-window-bar"><i></i><i></i><i></i><span>Claude · Bolt MCP connected</span></div>'
+visual = ('<div class="mcp-window sc-on-dark" aria-label="An assistant chat showing what comes back for the request in view"><div class="mcp-window-bar"><i></i><i></i><i></i><span>Claude</span><b>Bolt connected</b></div>'
           '<div class="mcp-window-body">' + ''.join(chat(i, p) for i, (l, p, icon) in enumerate(PROMPTS)) + '</div></div>')
 asked = ('<section class="section section--bordered mcp-asked" id="example-prompts"> <div class="section-inner"> <div class="mcp-asked-layout"> '
          '<div class="mcp-asked-side"> <div class="unlocks-header"> <p class="section-eyebrow eyebrow-scramble">What people do with it</p> <h2 class="section-headline">Say it once, where you already said it</h2> '
@@ -119,27 +189,27 @@ cut('<div class="why-who-transition" aria-hidden="true">', '</div>')
 
 # ── the six tiles = what it unlocks ──
 def t(d): return d
-TILES = [
+TILES = [   # one business throughout (Trattoria Bellavista, the site in the shots); plain outcomes, no code (Gary)
   dict(kind='web', href='', title='Find any project', desc='Look up any project by name. One call returns its editor link, its preview and its live site.',
-       photo=('agencies-middle', '50% 25%'), domain='bluebird-dental.bolt.host', shot='sol-bellavista',
-       toast=('#D97757', 'C', 'list_projects &middot; 1 match', 'bluebird-dental &middot; editor, preview, live')),
+       photo=('agencies-middle', '50% 25%'), domain='trattoriabellavista.com', shot='sol-bellavista',
+       toast=('#D97757', 'C', 'Found it &middot; Trattoria Bellavista', 'Live site, preview and editor')),
   dict(kind='app', href='', title='Publish on your say-so', desc='Push to preview or straight to production. Publishing is a separate step with an explicit target every time.',
-       photo=('founder-agency', '50% 20%'), notif=('Claude', 'Publish bluebird-dental to production?'), bg=('sol-bellavista', '50% 3%'),
-       price='Production', name='bluebird-dental', loc='Target chosen by you', cta=('Approve &amp; publish', 'Live &check;')),
-  dict(kind='crm', href='', title='Ask for a change', desc='Send Bolt’s agent a prompt, the same way you would in the app. Want to see the plan first? Ask for it.',
+       photo=('founder-agency', '50% 20%'), notif=('Claude', 'Publish Bella Vista&rsquo;s new menu?'), bg=('sol-bellavista', '50% 3%'),
+       price='New menu', name='Trattoria Bellavista', loc='Checked on the preview', cta=('Publish', 'Live &check;')),
+  dict(kind='crm', href='', title='Ask for a change', desc='Send Bolt&rsquo;s agent a prompt, the same way you would in the app. Want to see the plan first? Ask for it.',
        photo=('smb-middle', '50% 20%'), cols=[
-         ('Asked', None, [('#D97757', 'C', 'Holiday hours', 'From Claude &middot; now')]),
-         ('Plan ready', '#F59E0B', [('#0d9b7a', 'NP', 'New-patient form', ('Plan &middot; 3 steps', 'Approved')), ('#EC4899', 'PS', 'Price sheet', 'Plan &middot; 1 step')], (2, 1)),
-         ('Done', '#1488FC', [('#1488FC', 'BF', 'Booking fix', '2 files changed')], (1, 2))]),
-  dict(kind='calc', href='', title='See the result, know the cost', desc='Each task comes back with Bolt’s reply plus the tokens it spent. No surprises on the bill.',
-       photo=('collage-laptop', '50% 30%'), head='Task complete', big_lbl='Bolt’s reply', big='Done &middot; 2 files',
-       r1=('Tokens used', '0.8,1.2', 'pct', '0.8%', 30), r2=('Read / change', '80,65', 'split', '80 / 20', 80), net=('Plan left this month', '99.2,98.8', 'pct', '99.2%')),
-  dict(kind='list', href='', title='Read the whole project', desc='Your assistant reads the project’s files plus its full conversation with Bolt, so it starts with the whole picture.',
-       photo=('re-middle', '50% 18%'), head='bluebird-dental', chip='Full history', rows=[
-         ('#1488FC', 'TS', 'src/pages/Home.tsx', 'Edited 2 hours ago', ('ok', 'Read')),
-         ('#0d9b7a', 'CH', 'Chat with Bolt', '142 messages &middot; read <span class="rx-sw"><i>96</i><i>142</i></span>', ('flip', 'Reading', 'Read'))]),
+         ('Asked', None, [('#D97757', 'HH', 'Holiday hours', 'From Claude &middot; now')]),
+         ('Plan ready', '#F59E0B', [('#0d9b7a', 'PD', 'Private dining page', ('Plan ready', 'Approved')), ('#EC4899', 'MP', 'Menu prices', 'Plan ready')], (2, 1)),
+         ('Done', '#1488FC', [('#1488FC', 'BB', 'Booking button', 'Updated')], (1, 2))]),
+  dict(kind='calc', href='', title='See the result, know the cost', desc='Each task comes back with Bolt&rsquo;s reply plus the tokens it spent. No surprises on the bill.',
+       photo=('collage-laptop', '50% 30%'), head='Menu update', big_lbl='What changed', big='2 pages updated',
+       r1=('Plan used this month', '12.0,12.8', 'pct', '12.0%', 12), r2=('This change', '0.6,0.8', 'pct', '0.6%', 6), net=('Left this month', '88.0,87.2', 'pct', '88.0%')),
+  dict(kind='list', href='', title='Read the whole project', desc='Your assistant reads every page plus the whole conversation with Bolt, so it starts with the full picture.',
+       photo=('re-middle', '50% 18%'), head='Trattoria Bellavista', chip='Full picture', rows=[
+         ('#1488FC', 'PG', 'Every page', 'Menu, gallery, reservations', ('ok', 'Read')),
+         ('#0d9b7a', 'CH', 'Every chat with Bolt', 'Since March &middot; <span class="rx-sw"><i>96</i><i>142</i></span> messages', ('flip', 'Reading', 'Read'))]),
   dict(kind='map', href='', title='Sign in once', desc='Connect with your Bolt account in the browser, the same sign-in you already use. No API keys to copy around.',
-       photo=('agencies-right', '50% 12%'), card=('Bolt account', [('Claude', 'Connected'), ('Cursor', 'Connected'), ('API keys', 'None')])),
+       photo=('agencies-right', '50% 12%')),
 ]
 tiles = []
 bento_src = re.search(r'<section class="section re-uc-section" id="use-cases">.*?</section>', out, re.S).group(0)
@@ -148,7 +218,13 @@ for d in TILES:
     if d['kind'] == 'map':
         m = parcel
         m = re.sub(r'src="[^"]*" alt="" loading="lazy" decoding="async" style="object-position:[^"]*"', 'src="%s%s.webp" alt="" loading="lazy" decoding="async" style="object-position:%s"' % (PEOPLE, d['photo'][0], d['photo'][1]), m, count=1)
-        m = re.sub(r'<div class="rx-parcel-card">.*?</div>', '<div class="rx-parcel-card"><b>%s</b><dl>%s</dl></div>' % (d['card'][0], ''.join('<dt>%s</dt><dd>%s</dd>' % r for r in d['card'][1])), m, flags=re.S)
+        cl_vb, cl = logo_inner('marketing/images/mcp/claude.svg', 'tile')
+        consent = ('<div class="rx-map mcp-consent"><div class="mcp-consent-card">'
+                   '<div class="mcp-consent-logos"><span class="mcp-cl"><svg viewBox="%s" fill="#D97757">%s</svg></span><i></i><span class="mcp-bl"><svg viewBox="0 0 85 24">%s</svg></span></div>'
+                   '<b>Allow Claude to use your Bolt account?</b><small>Signed in as maria@bellavista.com</small>'
+                   '<span class="mcp-consent-btn"><span class="rx-sw"><i>Allow</i><i>Connected &check;</i></span></span></div></div>') % (cl_vb, cl, BOLT_INNER)
+        m = re.sub(r'<div class="rx-map">.*?</div>\s*</div>\s*(?=</div></div>)', consent, m, count=1, flags=re.S)
+        assert 'mcp-consent' in m and 'rx-parcel-card' not in m, m[:400]
         m = re.sub(r'<h3 class="rx-title">[^<]*</h3><p class="rx-desc">[^<]*</p>', '<h3 class="rx-title">%s</h3><p class="rx-desc">%s</p>' % (d['title'], d['desc']), m)
         tiles.append(m)
     else:
@@ -208,31 +284,102 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-window { position: sticky; top: max(calc(69px + 24px), calc(50vh - 190px)); border-radius: 12px; overflow: hidden; background: #0e0f12; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 30px 60px -28px rgba(10,20,40,0.55); color: #fff; }
 .mcp-window-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.07); background: #15161a; }
 .mcp-window-bar i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.16); flex: none; }
-.mcp-window-bar span { margin-left: 8px; font: 500 12px/1 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.5); }
-.mcp-window-bar span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: #2dd4a7; vertical-align: 1px; }
-.mcp-window-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 22px 22px 24px; min-height: 340px; }
+.mcp-window-bar span { margin-left: 8px; font: 600 12px/1 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.7); }
+.mcp-window-bar b { margin-left: auto; font: 500 11px/1 var(--sc-font-sans, sans-serif); color: #2dd4a7; }
+.mcp-window-bar b::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #2dd4a7; vertical-align: 1px; }
+.mcp-window-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 22px 22px 24px; min-height: 420px; }
 .mcp-chat { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; visibility: hidden; }
 .mcp-chat.is-on { visibility: visible; }
-.mcp-chat > *, .mcp-step { opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .45s cubic-bezier(0.22,1,0.36,1); }
-.mcp-chat.is-on > *, .mcp-chat.is-on .mcp-step { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 0.32s + 0.05s); }
-.mcp-chat.is-on .mcp-steps { transition-delay: 0.2s; }
-.mcp-msg { margin: 0; font: 400 14px/1.55 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.86); }
-.mcp-msg span { display: block; margin-bottom: 4px; font: 700 11px/1 var(--sc-font-label, sans-serif); letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
-.mcp-msg em { font-style: normal; margin-left: 8px; padding: 2px 6px; border-radius: 999px; background: rgba(20,136,252,0.18); color: #7cbfff; letter-spacing: 0; text-transform: none; font: 600 11px/1 var(--sc-font-sans, sans-serif); }
-.mcp-msg--you { align-self: flex-end; max-width: 88%; padding: 12px 14px; border-radius: 12px 12px 4px 12px; background: #1d1f25; }
-.mcp-steps { list-style: none; margin: 0; padding: 12px 14px; border-radius: 10px; background: #090a0c; border: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column; gap: 10px; font: 400 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.mcp-step { display: flex; flex-direction: column; gap: 2px; }
-.mcp-call { color: rgba(255,255,255,0.75); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mcp-call b { font-weight: 400; color: #7cbfff; }
-.mcp-call i { font-style: normal; color: rgba(255,255,255,0.38); }
-.mcp-ok { color: #2dd4a7; }
-@media (prefers-reduced-motion: reduce) { .mcp-chat > *, .mcp-step { transition: none; } }
+.mcp-chat > * { opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .45s cubic-bezier(0.22,1,0.36,1); }
+.mcp-chat.is-on > * { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 0.45s + 0.05s); }
+.mcp-msg p { margin: 0; font: 400 14px/1.55 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.86); }
+.mcp-msg--you { align-self: flex-end; max-width: 86%; padding: 12px 14px; border-radius: 14px 14px 4px 14px; background: #1f2229; display: flex; flex-direction: column; gap: 10px; }
+.mcp-attach { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); font: 500 12px/1 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.75); }
+.mcp-attach svg { width: 14px; height: 14px; color: #7cbfff; flex: none; }
+.mcp-who { display: flex; align-items: center; gap: 8px; margin-bottom: 4px !important; font: 600 12px/1 var(--sc-font-sans, sans-serif) !important; color: #fff !important; }
+.mcp-who span { font-weight: 500; color: rgba(255,255,255,0.45); }
+.mcp-who::before { content: ''; width: 18px; height: 18px; border-radius: 6px; background: #D97757; flex: none; }
+.mcp-result { padding-left: 26px; }
+.mcp-res { border-radius: 10px; background: #f6f7f9; color: #111318; overflow: hidden; box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 18px 36px -20px rgba(0,0,0,0.8); font: 400 12px/1.4 var(--sc-font-sans, sans-serif); }
+.mcp-res-bar { display: flex; align-items: center; gap: 5px; padding: 8px 10px; background: #e9ebef; }
+.mcp-res-bar i { width: 6px; height: 6px; border-radius: 50%; background: #c7cbd3; }
+.mcp-res-bar span { margin-left: 6px; color: #5b6170; font-size: 11px; }
+.mcp-pill { margin-left: auto; padding: 3px 8px; border-radius: 999px; background: #dff6ee; color: #0b7a5c; font: 600 10.5px/1 var(--sc-font-sans, sans-serif); }
+.mcp-pill--wait { background: #fff1d6; color: #9a5b00; }
+.mcp-res-body { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.mcp-sk { display: block; border-radius: 6px; background: #e4e7ec; }
+.mcp-sk--hero { height: 34px; background: linear-gradient(90deg, #dfe3ea, #eef0f4); }
+.mcp-sk--row { padding: 8px 10px; color: #7a8090; font-size: 11px; }
+.mcp-new { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 2px #1488FC; font-weight: 600; font-size: 11.5px; }
+.mcp-new i, .mcp-form i { flex: 1 1 80px; font-style: normal; font-weight: 400; padding: 6px 8px; border-radius: 5px; border: 1px solid #dfe2e8; color: #8a90a0; font-size: 11px; }
+.mcp-new em, .mcp-form em, .mcp-res-btns em { font-style: normal; padding: 6px 10px; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 11px; }
+.mcp-new { flex-direction: row; } .mcp-new::first-line { }
+.mcp-res--plan { padding: 12px 14px 14px; }
+.mcp-res-title { display: flex; align-items: center; margin: 0 0 8px; font-weight: 600; font-size: 12.5px; }
+.mcp-res--plan ol { margin: 0 0 12px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: #3b4150; }
+.mcp-res-btns { display: flex; align-items: center; gap: 10px; }
+.mcp-res-btns span { color: #5b6170; font-size: 11px; }
+.mcp-price { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: baseline; padding: 6px 2px; border-bottom: 1px solid #e4e7ec; }
+.mcp-price s { color: #a0a5b1; } .mcp-price i { font-style: normal; font-weight: 600; color: #0b7a5c; }
+.mcp-note { padding: 7px 10px; border-radius: 6px; background: #fff1d6; color: #9a5b00; font-weight: 600; font-size: 11px; }
+.mcp-form { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-radius: 6px; background: #fff; border: 1px solid #e4e7ec; }
+.mcp-fixed { display: inline-flex; align-items: center; gap: 6px; color: #0b7a5c; font-weight: 600; font-size: 11.5px; }
+.mcp-fixed svg { width: 14px; height: 14px; padding: 2px; border-radius: 50%; background: #dff6ee; }
+.mcp-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #e4e7ec; }
+.mcp-row b { font-weight: 400; } .mcp-row--head b { font-weight: 600; color: #5b6170; font-size: 11px; }
+.mcp-staff { display: flex; align-items: center; gap: 4px; margin-top: 2px; color: #3b4150; font-size: 11px; }
+.mcp-staff i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #1488FC; color: #fff; font: 600 8.5px/1 var(--sc-font-sans, sans-serif); font-style: normal; }
+.mcp-staff i + i { margin-left: -8px; background: #0d9b7a; margin-right: 6px; box-shadow: 0 0 0 2px #f6f7f9; }
+@media (prefers-reduced-motion: reduce) { .mcp-chat > * { transition: none; } }
 @media (max-width: 1024px) {
   .mcp-asked-layout { grid-template-columns: 1fr; }
   .mcp-asked-side { gap: 0; }
   .mcp-window { display: none; }   /* tablets + phones: the cards alone */
   .mcp-asked-cards { margin-top: 32px; gap: 16px; }
 }
+/* hero: one centred column (copy, button, then the hub) */
+.mcp-hero { min-height: 0 !important; padding-bottom: clamp(56px, 8vh, 96px) !important; }
+.mcp-hero .hero-inner { display: flex !important; flex-direction: column; align-items: center; text-align: center; max-width: min(1000px, calc(100vw - 32px)) !important; margin: 0 auto; }
+.mcp-hero .hero-text { align-items: center !important; text-align: center !important; max-width: 820px; transform: none !important; }
+.mcp-hero .hero-h1, .mcp-hero .hero-subtitle { text-align: center !important; margin-left: auto; margin-right: auto; }
+.mcp-hero .hero-subtitle { max-width: 680px; }
+.mcp-hero .hero-cta-stack { align-items: center !important; margin-top: 32px; transform: none !important; }
+@media (max-width: 768px) { .mcp-hero { padding-top: calc(48px + var(--sc-nav-overlap, 69px)) !important; } .mcp-hero-pills { margin-bottom: 20px; } }
+.mcp-hero-pills { display: inline-flex; gap: 18px; margin: 0 auto 24px; padding: 8px 16px; list-style: none; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
+.mcp-hero-pills li { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--sc-font-sans, sans-serif); color: #fff; }
+.mcp-hero-pills li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #7FDDC1; }
+.mcp-hub { width: 100%; margin-top: clamp(40px, 6vh, 64px); }
+.mcp-hub-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mcp-hub-svg--narrow { display: none; }
+@media (max-width: 640px) { .mcp-hub-svg--wide { display: none; } .mcp-hub-svg--narrow { display: block; max-width: 360px; margin: 0 auto; } }
+.mcp-line { fill: none; stroke: rgba(110,150,220,0.5); stroke-width: 1.5; }
+.mcp-pulse { fill: none; stroke: #7cbfff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 10 100; stroke-dashoffset: 110; opacity: 0.9; animation: mcp-pulse 3.6s cubic-bezier(0.45,0,0.25,1) infinite; animation-delay: calc(var(--i) * 0.6s); filter: drop-shadow(0 0 4px rgba(124,191,255,0.9)); }
+@keyframes mcp-pulse { 0% { stroke-dashoffset: 110; opacity: 0; } 8% { opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 62%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.mcp-node-box { fill: #0e1430; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
+.mcp-node-dot { fill: #fff; stroke: rgba(124,160,230,0.5); stroke-width: 1; filter: drop-shadow(0 6px 14px rgba(10,20,50,0.35)); }
+.mcp-node-box--more { fill: #0e1430; stroke-dasharray: 4 4; }
+.mcp-node-txt { fill: #fff; font-family: var(--sc-font-sans, sans-serif); font-weight: 600; }
+.mcp-node-txt--more { fill: rgba(255,255,255,0.75); font-weight: 500; }
+.mcp-node-txt--under { fill: #0e1430; font-weight: 600; }
+html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
+.mcp-node { animation: mcp-node-in .6s cubic-bezier(0.22,1,0.36,1) both; animation-delay: calc(0.3s + var(--i) * 0.08s); }
+@keyframes mcp-node-in { from { opacity: 0; } to { opacity: 1; } }
+.mcp-bolt-box { fill: #0b1020; stroke: rgba(124,191,255,0.55); stroke-width: 1.5; filter: drop-shadow(0 12px 30px rgba(20,136,252,0.45)); }
+.mcp-bolt-ring { fill: none; stroke: rgba(124,191,255,0.35); stroke-width: 1; animation: mcp-ring 3.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes mcp-ring { 0%, 50% { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .mcp-pulse, .mcp-bolt-ring { animation: none; opacity: 0; } .mcp-node { animation: none; } }
+/* "Sign in once" tile: an allow-access card in place of the parcel map */
+.rx-map.mcp-consent { display: grid; place-items: center; background: #fff; color: #111318; }
+.mcp-consent-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 10px; text-align: center; font: 400 9.5px/1.3 var(--sc-font-sans, sans-serif); }
+.mcp-consent-logos { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.mcp-consent-logos > span { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; }
+.mcp-cl { background: #fbeee8; } .mcp-cl svg { width: 14px; height: 14px; }
+.mcp-bl { background: #0b1020; } .mcp-bl svg { width: 19px; height: 6px; }
+.mcp-consent-logos > i { width: 22px; border-top: 1.5px dashed #b7bfcc; }
+.mcp-consent-card b { font-weight: 600; font-size: 10.5px; color: #111318; }
+.mcp-consent-card small { font-size: 9px; color: #7a8090; }
+.mcp-consent-btn { margin-top: 5px; padding: 5px 14px; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 10px; transition: background-color .3s ease .2s; }
+.rx-tile--parcel:is(:hover, .is-live) .mcp-consent-btn { background: #0d9b7a; }
 /* four steps: the template's timeline is built for three */
 @media (min-width: 769px) { .how-steps.how-steps--four { grid-template-columns: repeat(4, 1fr); } }
 .how-steps-wrap.line-active .how-step:nth-child(4) .how-step-node { animation: nodePop 0.45s cubic-bezier(0.34,1.56,0.64,1) 1.65s both; }
