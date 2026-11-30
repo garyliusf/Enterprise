@@ -55,6 +55,12 @@ def logo_inner(path, uid):
     return vb, inner
 BOLT = re.search(r'<svg viewBox="0 0 85 24"[^>]*>.*?</svg>', out, re.S).group(0)
 BOLT_INNER = re.sub(r'^<svg[^>]*>|</svg>$', '', BOLT.strip(), flags=re.S)
+B_PATH = re.search(r'<path fill-rule="evenodd" clip-rule="evenodd" d="([^"]+)"', BOLT).group(1)
+_n = [float(v) for v in re.findall(r'-?\d+\.?\d*', B_PATH)]
+B_VB = '%g %g %g %g' % (min(_n[0::2]) - 0.5, min(_n[1::2]) - 0.5, max(_n[0::2]) - min(_n[0::2]) + 1, max(_n[1::2]) - min(_n[1::2]) + 1)
+def bmark(fill='#fff'):
+    return '<svg viewBox="%s" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="%s"/></svg>' % (B_VB, B_PATH, fill)
+B_CHIP = '<span class="mcp-b" title="Bolt">' + bmark() + '</span>'
 TOOLS = [('Claude', 'marketing/images/mcp/claude.svg', '#D97757'), ('ChatGPT', 'marketing/images/mcp/openai.svg', '#111'),
          ('Gemini', 'marketing/images/mcp/gemini.svg', None), ('Cursor', 'marketing/images/mcp/cursor.svg', None),
          ('Codex', 'marketing/images/mcp/openai.svg', '#111'), ('and more', None, None)]
@@ -107,8 +113,8 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, stacked=False):
         groups.append((snode if stacked else node)(x, y, w, h, i, t[0], t[1], t[2], uid + str(i), fs))
     bolt = ('<g class="mcp-bolt"><rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-bolt-box"/>'
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
-            '<svg x="%g" y="%g" width="%g" height="%g" viewBox="0 0 85 24">%s</svg></g>') % (
-        cx - bw / 2, cy - bh / 2, bw, bh, bw * 0.24, cx, cy, bw * 0.62, cx - bw * 0.36, cy - bw * 0.1, bw * 0.72, bw * 0.2, BOLT_INNER)
+            '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="#fff"/></svg></g>') % (
+        cx - bw / 2, cy - bh / 2, bw, bh, bw / 2, cx, cy, bw * 0.62, cx - bw * 0.26, cy - bw * 0.26, bw * 0.52, bw * 0.52, B_VB, B_PATH)
     return ('<svg class="mcp-hub-svg %s" viewBox="0 0 %d %d" role="img" aria-label="Bolt MCP connects Bolt to Claude, ChatGPT, Gemini, Cursor, Codex and more">' % (cls, W, H)
             + ''.join(paths) + ''.join(pulses) + bolt + ''.join(groups) + '</svg>')
 # desktop: three tools each side
@@ -116,20 +122,24 @@ W, H, cx, cy, bw = 1000, 300, 500, 150, 104
 L = [(60, 22, 190, 56), (40, 122, 210, 56), (60, 222, 190, 56)]
 desk = []
 for k, (x, y, w, h) in enumerate(L):
-    desk.append((x, y, w, h, x + w, y + h / 2, cx - bw / 2, cy - 30 + k * 30))
+    dy = -30 + k * 30
+    desk.append((x, y, w, h, x + w, y + h / 2, cx - (((bw / 2) ** 2 - dy ** 2) ** 0.5), cy + dy))
 for k, (x, y, w, h) in enumerate(L):
     rx = W - x - w
-    desk.append((rx, y, w, h, rx, y + h / 2, cx + bw / 2, cy - 30 + k * 30))
+    dy = -30 + k * 30
+    desk.append((rx, y, w, h, rx, y + h / 2, cx + (((bw / 2) ** 2 - dy ** 2) ** 0.5), cy + dy))
 hub_desk = hub(W, H, cx, cy, bw, desk, 17, 'd', 'mcp-hub-svg--wide')
 # phones: three tools above, three below (logo circles, names underneath)
 W2, H2, cx2, cy2, bw2 = 360, 420, 180, 210, 84
 mob = []
 for k in range(3):
     x, y, w, h = k * 120, 6, 120, 68
-    mob.append((x, y, w, h, x + w / 2, y + 70, cx2 - 24 + k * 24, cy2 - bw2 / 2))
+    dx = -24 + k * 24
+    mob.append((x, y, w, h, x + w / 2, y + 70, cx2 + dx, cy2 - (((bw2 / 2) ** 2 - dx ** 2) ** 0.5)))
 for k in range(3):
     x, y, w, h = k * 120, H2 - 76, 120, 68
-    mob.append((x, y, w, h, x + w / 2, y - 4, cx2 - 24 + k * 24, cy2 + bw2 / 2))
+    dx = -24 + k * 24
+    mob.append((x, y, w, h, x + w / 2, y - 4, cx2 + dx, cy2 + (((bw2 / 2) ** 2 - dx ** 2) ** 0.5)))
 hub_mob = hub(W2, H2, cx2, cy2, bw2, mob, 12.5, 'm', 'mcp-hub-svg--narrow', stacked=True)
 HUB = '<div class="mcp-hub">' + hub_desk + hub_mob + '</div>'
 sub1(r'<div class="hero-collage hero-collage--templates">.*?(?=\s*</div>\s*</div>\s*</div>\s*</section>)', HUB)
@@ -174,10 +184,10 @@ def chat(i, prompt):
     att = '<span class="mcp-attach">%s%s</span>' % (DOC, E(ATTACH[i])) if ATTACH[i] else ''
     return ('<div class="mcp-chat%s" data-chat="%d"%s>' % (' is-on' if i == 0 else '', i, '' if i == 0 else ' aria-hidden="true"')
             + '<div class="mcp-msg mcp-msg--you" style="--i:0"><p>%s</p>%s</div>' % (E(prompt), att)
-            + '<div class="mcp-msg mcp-msg--ai" style="--i:1"><p class="mcp-who">Claude <span>with Bolt</span></p><p>%s</p></div>' % E(REPLIES[i])
+            + '<div class="mcp-msg mcp-msg--ai" style="--i:1"><p class="mcp-who">Claude <span>with</span>%s</p><p>%s</p></div>' % (B_CHIP, E(REPLIES[i]))
             + '<div class="mcp-result" style="--i:2">%s</div>' % RESULTS[i]
             + '</div>')
-visual = ('<div class="mcp-window sc-on-dark" aria-label="An assistant chat showing what comes back for the request in view"><div class="mcp-window-bar"><i></i><i></i><i></i><span>Claude</span><b>Bolt connected</b></div>'
+visual = ('<div class="mcp-window sc-on-dark" aria-label="An assistant chat showing what comes back for the request in view"><div class="mcp-window-bar"><i></i><i></i><i></i><span>Claude</span><b>' + B_CHIP + 'connected</b></div>'
           '<div class="mcp-window-body">' + ''.join(chat(i, p) for i, (l, p, icon) in enumerate(PROMPTS)) + '</div></div>')
 asked = ('<section class="section section--bordered mcp-asked" id="example-prompts"> <div class="section-inner"> <div class="mcp-asked-layout"> '
          '<div class="mcp-asked-side"> <div class="unlocks-header"> <p class="section-eyebrow eyebrow-scramble">What people do with it</p> <h2 class="section-headline">Say it once, where you already said it</h2> '
@@ -224,9 +234,9 @@ for d in TILES:
         m = re.sub(r'src="[^"]*" alt="" loading="lazy" decoding="async" style="object-position:[^"]*"', 'src="%s%s.webp" alt="" loading="lazy" decoding="async" style="object-position:%s"' % (PEOPLE, d['photo'][0], d['photo'][1]), m, count=1)
         cl_vb, cl = logo_inner('marketing/images/mcp/claude.svg', 'tile')
         consent = ('<div class="rx-map mcp-consent"><div class="mcp-consent-card">'
-                   '<div class="mcp-consent-logos"><span class="mcp-cl"><svg viewBox="%s" fill="#D97757">%s</svg></span><i></i><span class="mcp-bl"><svg viewBox="0 0 85 24">%s</svg></span></div>'
+                   '<div class="mcp-consent-logos"><span class="mcp-cl"><svg viewBox="%s" fill="#D97757">%s</svg></span><i></i><span class="mcp-bl">%s</span></div>'
                    '<b>Allow Claude to use your Bolt account?</b><small>Signed in as maria@bellavista.com</small>'
-                   '<span class="mcp-consent-btn"><span class="rx-sw"><i>Allow</i><i>Connected &check;</i></span></span></div></div>') % (cl_vb, cl, BOLT_INNER)
+                   '<span class="mcp-consent-btn"><span class="rx-sw"><i>Allow</i><i>Connected &check;</i></span></span></div></div>') % (cl_vb, cl, bmark())
         m = re.sub(r'<div class="rx-map">.*?</div>\s*</div>\s*(?=</div></div>)', consent, m, count=1, flags=re.S)
         assert 'mcp-consent' in m and 'rx-parcel-card' not in m, m[:400]
         m = re.sub(r'<h3 class="rx-title">[^<]*</h3><p class="rx-desc">[^<]*</p>', '<h3 class="rx-title">%s</h3><p class="rx-desc">%s</p>' % (d['title'], d['desc']), m)
@@ -241,7 +251,7 @@ assert bento.count('<a class="rx-tile') == 6
 # every tile's floating card is a moment in the assistant chat for that feature, not a Bolt-app screen (Gary)
 CL_VB, CL = logo_inner('marketing/images/mcp/claude.svg', 'ui')
 def ask(t): return '<p class="mcp-ui-ask">%s</p>' % t
-def head(): return '<p class="mcp-ui-who"><span><svg viewBox="%s" fill="#D97757">%s</svg></span>Claude <em>with Bolt</em></p>' % (CL_VB, CL)
+def head(): return '<p class="mcp-ui-who"><span><svg viewBox="%s" fill="#D97757">%s</svg></span>Claude <em>with</em>%s</p>' % (CL_VB, CL, B_CHIP)
 SW = lambda a, b: '<span class="rx-sw"><i>%s</i><i>%s</i></span>' % (a, b)
 FLOATS = {
   'web': ask('Find my Bella Vista project') + '<div class="mcp-ui">' + head()
@@ -450,6 +460,16 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-consent-card small { font-size: 9px; color: #7a8090; }
 .mcp-consent-btn { margin-top: 5px; padding: 5px 14px; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 10px; transition: background-color .3s ease .2s; }
 .rx-tile--parcel:is(:hover, .is-live) .mcp-consent-btn { background: #0d9b7a; }
+/* Bolt as the single b logomark wherever it sits beside Claude */
+.mcp-b { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: #1488FC; flex: none; vertical-align: middle; }
+.mcp-b svg { width: 9px; height: 9px; }
+.mcp-who, .mcp-ui-who { gap: 5px !important; }
+.mcp-who .mcp-b, .mcp-ui-who .mcp-b { margin-left: 1px; }
+.mcp-ui-who span.mcp-b { background: #1488FC; width: 16px; height: 16px; border-radius: 4px; }
+.mcp-ui-who span.mcp-b svg { width: 9px; height: 9px; }
+.mcp-window-bar b { display: inline-flex; align-items: center; gap: 6px; }
+.mcp-window-bar b .mcp-b { width: 14px; height: 14px; } .mcp-window-bar b .mcp-b svg { width: 8px; height: 8px; }
+.mcp-bl svg { width: 12px !important; height: 12px !important; }
 /* four steps: the template's timeline is built for three */
 @media (min-width: 769px) { .how-steps.how-steps--four { grid-template-columns: repeat(4, 1fr); } }
 .how-steps-wrap.line-active .how-step:nth-child(4) .how-step-node { animation: nodePop 0.45s cubic-bezier(0.34,1.56,0.64,1) 1.65s both; }
