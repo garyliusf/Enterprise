@@ -66,21 +66,26 @@ crm = ('          <div class="hv-tile hv-tile--apps hv-tile--crm rx-ui rx-crm" d
 sub1(r'          <div class="hv-tile hv-tile--apps.*?\n          </div>\n(?=          <div class="hv-tile hv-toast)', crm)
 sub1(r'(<div class="hv-tile hv-toast hv-tile--inq"><b>)[^<]*', lambda m: m.group(1) + 'Claude')
 
-# ── example prompts: Donald's five (captures are stand-ins until real ones exist) ──
-PROMPTS = [('After a client call', 'Read the notes from my call with Bluebird Dental and make the changes on their site.', 'sol-bellavista'),
-           ('From a finished spec', 'Here’s the spec we just finished. Build it in my Harbor Yoga project, and show me the plan first.', 'sol-pilates'),
-           ('When prices change', 'Prices go up in January and we’re closed on the 26th. Update the site to match the price sheet I just shared.', 'sol-ember'),
-           ('When a customer reports a bug', 'A customer says the booking form doesn’t send. Find out why, fix it, and show me before it goes live.', 'sol-attendly'),
-           ('From a spreadsheet you already keep', 'Here’s the spreadsheet I track bookings in. Turn it into an app my two staff can sign in to.', 'sol-kitchen')]
-btns = ''.join('<button type="button" class="uc2-pg-item%s" role="tab" aria-selected="%s" aria-controls="uc2-pg-panel" data-prompt="%s" data-shot="%s%s.webp"><i class="uc2-pg-timer" aria-hidden="true"></i><span class="uc2-pg-label">%s</span><span class="uc2-pg-body"><span class="uc2-pg-text">%s</span></span></button>'
-               % (' is-active' if i == 0 else '', 'true' if i == 0 else 'false', E(p), SHOTS, shot, E(l), E(p)) for i, (l, p, shot) in enumerate(PROMPTS))
-sub1(r'(<div class="uc2-pg-list"[^>]*>).*?(</div>\s*<div class="uc2-pg-panel")', lambda m: m.group(1) + btns + m.group(2))
-sub1(r'(<img class="uc2-pg-shot" src=")[^"]*(" alt=")[^"]*', lambda m: m.group(1) + SHOTS + PROMPTS[0][2] + '.webp' + m.group(2) + 'Example built with Bolt: ' + E(PROMPTS[0][0]))
-sub1(r'(<textarea id="uc2-pg-input"[^>]*data-example=")[^"]*(">)[^<]*', lambda m: m.group(1) + E(PROMPTS[0][1]) + m.group(2) + E(PROMPTS[0][1]))
-sub1(r'(<section class="section uc2-pg" id="example-prompts">.*?<p class="section-eyebrow[^"]*">)[^<]*(</p>\s*<h2 class="section-headline">)[^<]*',
-     lambda m: m.group(1) + 'What people do with it' + m.group(2) + 'Say it once, where you already said it')
-sub1(r'(<section class="section uc2-pg" id="example-prompts">.*?<h2 class="section-headline">[^<]*</h2>)',
-     lambda m: m.group(1) + '\n      <p class="section-sub">The notes, specs and spreadsheets your assistant already has are the prompt. Here’s what early users asked for.</p>')
+# ── what people do with it: Donald's five requests as numbered cards (the prompts are typed into the assistant, so
+#    the template's timed prompt-box slider over a built site does not fit — Gary, 2026-11-30) ──
+I = lambda d: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">%s</svg>' % d
+PROMPTS = [('After a client call', 'Read the notes from my call with Bluebird Dental and make the changes on their site.',
+            I('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>')),
+           ('From a finished spec', 'Here’s the spec we just finished. Build it in my Harbor Yoga project, and show me the plan first.',
+            I('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>')),
+           ('When prices change', 'Prices go up in January and we’re closed on the 26th. Update the site to match the price sheet I just shared.',
+            I('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>')),
+           ('When a customer reports a bug', 'A customer says the booking form doesn’t send. Find out why, fix it, and show me before it goes live.',
+            I('<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 20v-9M3 13h5M16 13h5M4 7l4 3M20 7l-4 3M4 19l4-3M20 19l-4-3M9 6a3 3 0 0 1 6 0"/>')),
+           ('From a spreadsheet you already keep', 'Here’s the spreadsheet I track bookings in. Turn it into an app my two staff can sign in to.',
+            I('<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>'))]
+cards_html = ''.join('<div class="unlock-card"> <canvas class="unlock-hover-canvas" aria-hidden="true"></canvas><span class="unlock-num">%02d</span> <div class="unlock-icon">%s</div> <h3 class="unlock-title">%s</h3> <p class="unlock-desc">“%s”</p> </div>'
+                     % (i + 1, icon, E(l), E(p)) for i, (l, p, icon) in enumerate(PROMPTS))
+asked = ('<section class="section section--bordered mcp-asked" id="example-prompts"> <div class="section-inner"> <div class="unlocks-visual"> '
+         '<div class="unlocks-header"> <p class="section-eyebrow eyebrow-scramble">What people do with it</p> <h2 class="section-headline">Say it once, where you already said it</h2> '
+         '<p class="section-sub unlocks-sub">The notes, specs and spreadsheets your assistant already has are the prompt. Here’s what early users asked for.</p> </div> '
+         '<div class="unlocks-grid">' + cards_html + '</div> </div> </div> </section>')
+sub1(r'<section class="section uc2-pg" id="example-prompts">.*?</section>', asked)
 
 # ── no stats strip, template rail or customer stories (private beta) ──
 cut('<section class="section why-section">', '</section>')
@@ -166,6 +171,12 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .hm-closing-strip .hero-form-row { display: flex; }
 .hm-closing-strip .hero-email-input { flex: 1 1 auto; min-width: 0; }
 @media (max-width: 768px) { .hm-closing-strip { margin-top: 24px; } }
+/* five request cards: 3 + 2 with the last row centred (solutions.html's 6-column trick) */
+@media (min-width: 1025px) {
+  .mcp-asked .unlocks-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mcp-asked .unlock-card { grid-column: span 2; }
+  .mcp-asked .unlock-card:nth-child(4) { grid-column: 2 / span 2; }
+}
 /* four steps: the template's timeline is built for three */
 @media (min-width: 769px) { .how-steps.how-steps--four { grid-template-columns: repeat(4, 1fr); } }
 .how-steps-wrap.line-active .how-step:nth-child(4) .how-step-node { animation: nodePop 0.45s cubic-bezier(0.34,1.56,0.64,1) 1.65s both; }
