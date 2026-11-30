@@ -247,6 +247,11 @@ bento = re.sub(r'href="https://bolt\.new/use-cases/[^"]*"', 'href="#how-it-works
 bento = re.sub(r'(<p class="section-eyebrow[^"]*">)[^<]*(</p>\s*<h2 class="section-headline">)[^<]*(</h2>\s*<p class="section-sub">)[^<]*',
                lambda m: m.group(1) + 'What it unlocks' + m.group(2) + 'Your assistant gets a seat in Bolt' + m.group(3) + 'One sign-in unlocks fourteen tools, all of them a message away in the chat you already have open.', bento)
 assert bento.count('<a class="rx-tile') == 6
+# no "See how" links: the tiles explain features rather than leading anywhere, so they are plain blocks (Gary)
+bento = re.sub(r'<span class="rx-more">.*?</span>', '', bento, flags=re.S)
+bento = re.sub(r'<a (class="rx-tile[^"]*") href="[^"]*">', r'<div \1>', bento)
+bento = re.sub(r'(</div>\s*)</a>(\s*(?:<div class="rx-tile|\s*</div>))', r'\1</div>\2', bento)
+assert 'rx-more' not in bento and '<a class="rx-tile' not in bento and bento.count('<div class="rx-tile') == 6
 # every tile's floating card is a moment in the assistant chat for that feature, not a Bolt-app screen (Gary)
 CL_VB, CL = logo_inner('marketing/images/mcp/claude.svg', 'ui')
 def ask(t): return '<p class="mcp-ui-ask">%s</p>' % t
@@ -271,7 +276,7 @@ FLOATS = {
             + '<p class="mcp-ui-status">' + SW('Reading&hellip;', 'Got the full picture &check;') + '</p></div>',
 }
 for kind, inner in FLOATS.items():
-    bento, n = re.subn(r'(<a class="rx-tile rx-tile--%s"[^>]*>.*?<div class="rx-stage" aria-hidden="true">)<div class="rx-float">.*?</div></div>(\s*<div class="rx-copy">)' % kind,
+    bento, n = re.subn(r'(<(?:a|div) class="rx-tile rx-tile--%s"[^>]*>.*?<div class="rx-stage" aria-hidden="true">)<div class="rx-float">.*?</div></div>(\s*<div class="rx-copy">)' % kind,
                        lambda m: m.group(1) + '<div class="rx-float mcp-float">' + inner + '</div></div>' + m.group(2), bento, count=1, flags=re.S)
     assert n == 1, kind
 out = out.replace(bento_src, bento, 1)
