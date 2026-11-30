@@ -51,19 +51,21 @@ def logo_inner(path, uid):
     vb = re.search(r'viewBox="([^"]+)"', t).group(1)
     inner = re.sub(r'^.*?<svg[^>]*>|</svg>\s*$', '', t, flags=re.S)
     inner = re.sub(r'<title>.*?</title>', '', inner)
-    inner = inner.replace('lobe-icons-cursorundefined', 'mcp-cur-' + uid)
+    inner = inner.replace('lobe-icons-', 'mcp-' + uid + '-')   # gradient ids unique per copy
     return vb, inner
 BOLT = re.search(r'<svg viewBox="0 0 85 24"[^>]*>.*?</svg>', out, re.S).group(0)
 BOLT_INNER = re.sub(r'^<svg[^>]*>|</svg>$', '', BOLT.strip(), flags=re.S)
 TOOLS = [('Claude', 'marketing/images/mcp/claude.svg', '#D97757'), ('ChatGPT', 'marketing/images/mcp/openai.svg', '#111'),
-         ('Claude Code', 'marketing/images/mcp/claude.svg', '#D97757'), ('Cursor', 'marketing/images/mcp/cursor.svg', None),
+         ('Gemini', 'marketing/images/mcp/gemini.svg', None), ('Cursor', 'marketing/images/mcp/cursor.svg', None),
          ('Codex', 'marketing/images/mcp/openai.svg', '#111'), ('and more', None, None)]
 def node(x, y, w, h, i, name, path, color, uid, fs):
     r = h / 2
     g = '<g class="mcp-node" style="--i:%d">' % i
     if path is None:
-        g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-box mcp-node-box--more"/>' % (x, y, w, h, r)
-        g += '<text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--more" text-anchor="middle" style="font-size:%gpx">+ %s</text>' % (x + w / 2, y + h / 2 + fs * 0.36, fs, name)
+        cr = h * 0.32
+        for k in range(3):
+            g += '<circle cx="%g" cy="%g" r="%g" class="mcp-more-dot" style="--k:%d"/>' % (x + 7 + cr + k * cr * 1.25, y + h / 2, cr, k)
+        g += '<text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--more" style="font-size:%gpx">%s</text>' % (x + 7 + cr * 2 + 2 * cr * 1.25 + 12, y + h / 2 + fs * 0.36, fs, name)
         return g + '</g>'
     vb, inner = logo_inner(path, uid)
     ic = h - 14
@@ -79,7 +81,8 @@ def snode(x, y, w, h, i, name, path, color, uid, fs):
     g = '<g class="mcp-node" style="--i:%d">' % i
     cx0, cy0 = x + w / 2, y + c
     if path is None:
-        g += '<circle cx="%g" cy="%g" r="%g" class="mcp-node-box mcp-node-box--more"/><text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--more" text-anchor="middle" style="font-size:16px">+</text>' % (cx0, cy0, c, cx0, cy0 + 6)
+        for k in range(3):
+            g += '<circle cx="%g" cy="%g" r="%g" class="mcp-more-dot" style="--k:%d"/>' % (cx0 - 16 + k * 16, cy0, 12, k)
     else:
         vb, inner = logo_inner(path, uid)
         g += '<circle cx="%g" cy="%g" r="%g" class="mcp-node-dot"/>' % (cx0, cy0, c)
@@ -98,14 +101,15 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, stacked=False):
         else:
             my = (ay + ey) / 2
             d = 'M%g %g C%g %g %g %g %g %g' % (ax, ay, ax, my, ex, my, ex, ey)
-        paths.append('<path d="%s" class="mcp-line"/>' % d)
-        pulses.append('<path d="%s" class="mcp-pulse" pathLength="100" style="--i:%d"/>' % (d, i))
+        more = t[1] is None
+        paths.append('<path d="%s" class="mcp-line%s"/>' % (d, ' mcp-line--more' if more else ''))
+        if not more: pulses.append('<path d="%s" class="mcp-pulse" pathLength="100" style="--i:%d"/>' % (d, i))
         groups.append((snode if stacked else node)(x, y, w, h, i, t[0], t[1], t[2], uid + str(i), fs))
     bolt = ('<g class="mcp-bolt"><rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-bolt-box"/>'
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
             '<svg x="%g" y="%g" width="%g" height="%g" viewBox="0 0 85 24">%s</svg></g>') % (
         cx - bw / 2, cy - bh / 2, bw, bh, bw * 0.24, cx, cy, bw * 0.62, cx - bw * 0.36, cy - bw * 0.1, bw * 0.72, bw * 0.2, BOLT_INNER)
-    return ('<svg class="mcp-hub-svg %s" viewBox="0 0 %d %d" role="img" aria-label="Bolt MCP connects Bolt to Claude, ChatGPT, Claude Code, Cursor, Codex and more">' % (cls, W, H)
+    return ('<svg class="mcp-hub-svg %s" viewBox="0 0 %d %d" role="img" aria-label="Bolt MCP connects Bolt to Claude, ChatGPT, Gemini, Cursor, Codex and more">' % (cls, W, H)
             + ''.join(paths) + ''.join(pulses) + bolt + ''.join(groups) + '</svg>')
 # desktop: three tools each side
 W, H, cx, cy, bw = 1000, 300, 500, 150, 104
@@ -234,6 +238,33 @@ bento = re.sub(r'href="https://bolt\.new/use-cases/[^"]*"', 'href="#how-it-works
 bento = re.sub(r'(<p class="section-eyebrow[^"]*">)[^<]*(</p>\s*<h2 class="section-headline">)[^<]*(</h2>\s*<p class="section-sub">)[^<]*',
                lambda m: m.group(1) + 'What it unlocks' + m.group(2) + 'Your assistant gets a seat in Bolt' + m.group(3) + 'One sign-in unlocks fourteen tools, all of them a message away in the chat you already have open.', bento)
 assert bento.count('<a class="rx-tile') == 6
+# every tile's floating card is a moment in the assistant chat for that feature, not a Bolt-app screen (Gary)
+CL_VB, CL = logo_inner('marketing/images/mcp/claude.svg', 'ui')
+def ask(t): return '<p class="mcp-ui-ask">%s</p>' % t
+def head(): return '<p class="mcp-ui-who"><span><svg viewBox="%s" fill="#D97757">%s</svg></span>Claude <em>with Bolt</em></p>' % (CL_VB, CL)
+SW = lambda a, b: '<span class="rx-sw"><i>%s</i><i>%s</i></span>' % (a, b)
+FLOATS = {
+  'web': ask('Find my Bella Vista project') + '<div class="mcp-ui">' + head()
+         + '<div class="mcp-ui-proj"><span class="mcp-ui-thumb" style="background-image:url(\'%ssol-bellavista.webp\')"></span><span><b>Trattoria Bellavista</b><small>Edited 2 days ago</small></span></div>' % SHOTS
+         + '<div class="mcp-ui-links"><span>Open editor</span><span>Preview</span><span class="is-live">Live site</span></div></div>',
+  'crm': ask('Add a private dining page. Show me the plan first.') + '<div class="mcp-ui">' + head()
+         + '<p class="mcp-ui-sub">Bolt&rsquo;s plan</p><ol class="mcp-ui-plan"><li>Private dining page with photos</li><li>Enquiry form for groups</li><li>Link it from the menu</li></ol>'
+         + '<div class="mcp-ui-btns"><span class="mcp-ui-btn">' + SW('Approve plan', 'Approved &check;') + '</span><span class="mcp-ui-ghost">Change something</span></div></div>',
+  'app': ask('Publish it') + '<div class="mcp-ui">' + head()
+         + '<p class="mcp-ui-sub">Where should it go?</p><div class="mcp-ui-seg"><span>Preview</span><span class="is-on">Production</span></div>'
+         + '<span class="mcp-ui-btn mcp-ui-btn--full">' + SW('Publish to production', 'Live &check;') + '</span></div>',
+  'calc': '<div class="mcp-ui">' + head()
+          + '<p class="mcp-ui-done"><b>Done</b> &middot; 2 pages changed</p>'
+          + '<div class="mcp-ui-meter"><span>This task</span><b>18k tokens</b></div><div class="mcp-ui-meter"><span>Left this month</span><b>' + SW('82%', '81%') + '</b></div>'
+          + '<span class="mcp-ui-bar"><i></i></span></div>',
+  'tenant': ask('Read the Bella Vista project first') + '<div class="mcp-ui">' + head()
+            + '<ul class="mcp-ui-read"><li><span>Pages</span><b>12</b></li><li><span>Files</span><b>48</b></li><li><span>Chat with Bolt</span><b>' + SW('96', '142') + ' messages</b></li></ul>'
+            + '<p class="mcp-ui-status">' + SW('Reading&hellip;', 'Got the full picture &check;') + '</p></div>',
+}
+for kind, inner in FLOATS.items():
+    bento, n = re.subn(r'(<a class="rx-tile rx-tile--%s"[^>]*>.*?<div class="rx-stage" aria-hidden="true">)<div class="rx-float">.*?</div></div>(\s*<div class="rx-copy">)' % kind,
+                       lambda m: m.group(1) + '<div class="rx-float mcp-float">' + inner + '</div></div>' + m.group(2), bento, count=1, flags=re.S)
+    assert n == 1, kind
 out = out.replace(bento_src, bento, 1)
 
 # ── how it works: Donald's four steps (the template's classic timeline) ──
@@ -357,10 +388,13 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 @keyframes mcp-pulse { 0% { stroke-dashoffset: 110; opacity: 0; } 8% { opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 62%, 100% { stroke-dashoffset: 0; opacity: 0; } }
 .mcp-node-box { fill: #0e1430; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
 .mcp-node-dot { fill: #fff; stroke: rgba(124,160,230,0.5); stroke-width: 1; filter: drop-shadow(0 6px 14px rgba(10,20,50,0.35)); }
-.mcp-node-box--more { fill: #0e1430; stroke-dasharray: 4 4; }
+.mcp-line--more { stroke-dasharray: 2 6; stroke-linecap: round; }
+.mcp-more-dot { fill: #0e1430; stroke: rgba(124,160,230,0.5); stroke-width: 1; opacity: calc(1 - var(--k) * 0.28); }
 .mcp-node-txt { fill: #fff; font-family: var(--sc-font-sans, sans-serif); font-weight: 600; }
-.mcp-node-txt--more { fill: rgba(255,255,255,0.75); font-weight: 500; }
+.mcp-node-txt--more { fill: rgba(124,160,230,0.9); font-weight: 500; }
 .mcp-node-txt--under { fill: #0e1430; font-weight: 600; }
+.mcp-node-txt--more.mcp-node-txt--under { fill: rgba(14,20,48,0.6); }
+html[data-theme="dark"] .mcp-node-txt--more.mcp-node-txt--under { fill: rgba(255,255,255,0.6); }
 html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-node { animation: mcp-node-in .6s cubic-bezier(0.22,1,0.36,1) both; animation-delay: calc(0.3s + var(--i) * 0.08s); }
 @keyframes mcp-node-in { from { opacity: 0; } to { opacity: 1; } }
@@ -368,6 +402,42 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-bolt-ring { fill: none; stroke: rgba(124,191,255,0.35); stroke-width: 1; animation: mcp-ring 3.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes mcp-ring { 0%, 50% { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .mcp-pulse, .mcp-bolt-ring { animation: none; opacity: 0; } .mcp-node { animation: none; } }
+/* tile cards = assistant-chat moments: a message from you, then Claude's answer with what Bolt did */
+.rx-tile .rx-float.mcp-float { width: 268px !important; height: auto !important; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 16px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 30px 60px -22px rgba(0,0,0,0.75); color: #111318; font: 400 11.5px/1.4 var(--sc-font-sans, sans-serif); }
+.rx-tile--app .rx-float.mcp-float { transform: scale(var(--s, 1)); }
+.mcp-ui-ask { align-self: flex-end; max-width: 86%; margin: 0; padding: 7px 10px; border-radius: 11px 11px 3px 11px; background: #1f2229; color: #fff; font-size: 11.5px; }
+.mcp-ui { display: flex; flex-direction: column; gap: 7px; padding: 10px 11px 11px; border-radius: 11px; background: rgba(255,255,255,0.94); }
+.mcp-ui-who { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; font-size: 11px; }
+.mcp-ui-who span { width: 16px; height: 16px; border-radius: 5px; background: #fbeee8; display: grid; place-items: center; }
+.mcp-ui-who svg { width: 10px; height: 10px; }
+.mcp-ui-who em { font-style: normal; font-weight: 500; color: #8a90a0; }
+.mcp-ui-sub { margin: 0; color: #5b6170; font-size: 10.5px; }
+.mcp-ui-proj { display: flex; align-items: center; gap: 9px; padding: 7px; border-radius: 8px; background: #f3f4f7; }
+.mcp-ui-thumb { width: 44px; height: 32px; border-radius: 5px; background-size: cover; background-position: 50% 0; flex: none; }
+.mcp-ui-proj b { display: block; font-size: 11.5px; } .mcp-ui-proj small { color: #8a90a0; font-size: 10px; }
+.mcp-ui-links { display: flex; gap: 5px; flex-wrap: wrap; }
+.mcp-ui-links span { padding: 4px 8px; border-radius: 999px; background: #eef0f4; color: #3b4150; font-size: 10px; font-weight: 500; transition: background-color .3s ease, color .3s ease; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-links span { background: #e3effe; color: #0b63c0; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(2) { transition-delay: .12s; } .rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(3) { transition-delay: .24s; }
+.mcp-ui-plan { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; color: #3b4150; }
+.mcp-ui-btns { display: flex; align-items: center; gap: 9px; }
+.mcp-ui-btn { display: inline-flex; justify-content: center; padding: 6px 10px; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 10.5px; transition: background-color .3s ease .15s; }
+.mcp-ui-btn--full { display: flex; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-btn { background: #0d9b7a; }
+.mcp-ui-ghost { color: #5b6170; font-size: 10.5px; }
+.mcp-ui-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 7px; background: #eef0f4; font-size: 10.5px; text-align: center; }
+.mcp-ui-seg span { padding: 5px 0; border-radius: 5px; color: #5b6170; }
+.mcp-ui-seg .is-on { background: #fff; color: #111318; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+.mcp-ui-done { margin: 0; font-size: 12px; } .mcp-ui-done b { color: #0b7a5c; }
+.mcp-ui-meter { display: flex; justify-content: space-between; font-size: 10.5px; color: #5b6170; } .mcp-ui-meter b { color: #111318; }
+.mcp-ui-bar { display: block; height: 5px; border-radius: 999px; background: #eef0f4; overflow: hidden; }
+.mcp-ui-bar i { display: block; height: 100%; width: 82%; border-radius: inherit; background: #1488FC; transition: width .9s cubic-bezier(0.22,1,0.36,1); }
+.rx-tile:is(:hover, .is-live) .mcp-ui-bar i { width: 81%; }
+.mcp-ui-read { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mcp-ui-read li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #eef0f4; font-size: 10.5px; color: #5b6170; } .mcp-ui-read b { color: #111318; font-weight: 600; }
+.mcp-ui-status { margin: 0; font-size: 10.5px; font-weight: 600; color: #0b63c0; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-status { color: #0b7a5c; }
+@media (max-width: 768px) { .rx-tile .rx-float.mcp-float { width: min(268px, calc(100% - 48px)) !important; } }
 /* "Sign in once" tile: an allow-access card in place of the parcel map */
 .rx-map.mcp-consent { display: grid; place-items: center; background: #fff; color: #111318; }
 .mcp-consent-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 10px; text-align: center; font: 400 9.5px/1.3 var(--sc-font-sans, sans-serif); }
