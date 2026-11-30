@@ -79,12 +79,36 @@ PROMPTS = [('After a client call', 'Read the notes from my call with Bluebird De
             I('<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 20v-9M3 13h5M16 13h5M4 7l4 3M20 7l-4 3M4 19l4-3M20 19l-4-3M9 6a3 3 0 0 1 6 0"/>')),
            ('From a spreadsheet you already keep', 'Here’s the spreadsheet I track bookings in. Turn it into an app my two staff can sign in to.',
             I('<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>'))]
-cards_html = ''.join('<div class="unlock-card"> <canvas class="unlock-hover-canvas" aria-hidden="true"></canvas><span class="unlock-num">%02d</span> <div class="unlock-icon">%s</div> <h3 class="unlock-title">%s</h3> <p class="unlock-desc">“%s”</p> </div>'
-                     % (i + 1, icon, E(l), E(p)) for i, (l, p, icon) in enumerate(PROMPTS))
-asked = ('<section class="section section--bordered mcp-asked" id="example-prompts"> <div class="section-inner"> <div class="unlocks-visual"> '
-         '<div class="unlocks-header"> <p class="section-eyebrow eyebrow-scramble">What people do with it</p> <h2 class="section-headline">Say it once, where you already said it</h2> '
+cards_html = ''.join('<div class="unlock-card" data-chat="%d"> <canvas class="unlock-hover-canvas" aria-hidden="true"></canvas><span class="unlock-num">%02d</span> <div class="unlock-icon">%s</div> <h3 class="unlock-title">%s</h3> <p class="unlock-desc">“%s”</p> </div>'
+                     % (i, i + 1, icon, E(l), E(p)) for i, (l, p, icon) in enumerate(PROMPTS))
+# the pinned visual: an assistant chat replaying each request (illustrative tool calls; Donald's hero uses the same three)
+CHATS = [
+  [('list_projects', '"bluebird"', 'bluebird-dental'), ('send_prompt', 'bluebird-dental "Move the new-patient form above the hours…"', 'Done · 2 files changed'), ('publish_project', 'bluebird-dental --target preview', 'Preview is up')],
+  [('list_projects', '"harbor yoga"', 'harbor-yoga'), ('send_prompt', 'harbor-yoga --plan "Build the class pass spec"', 'Plan ready · 4 steps')],
+  [('list_projects', '"ember"', 'ember-and-oak'), ('send_prompt', 'ember-and-oak "January prices from the sheet, closed Dec 26"', 'Done · 3 files changed'), ('publish_project', 'ember-and-oak --target production', 'Live')],
+  [('read_conversation', 'northside-bookings', '142 messages read'), ('send_prompt', 'northside-bookings "The booking form doesn’t send. Find out why and fix it"', 'Fixed · 1 file changed'), ('publish_project', 'northside-bookings --target preview', 'Preview is up')],
+  [('create_project', '"Studio bookings"', 'studio-bookings'), ('send_prompt', 'studio-bookings "An app from this sheet, sign-in for 2 staff"', 'Done · 9 files')],
+]
+TOKENS = ['18k tokens', '6k tokens', '21k tokens', '24k tokens', '41k tokens']
+REPLIES = ['Done. The new-patient form now sits above the opening hours, and the preview is ready for Bluebird to review.',
+           'Here’s Bolt’s plan: a class pass page, a pricing table, checkout and a confirmation email. Approve it and I’ll build it.',
+           'January prices are in and the 26th is marked closed. It’s live.',
+           'The form was posting to an old address. Fixed. Check the preview before it goes live.',
+           'Your bookings app is ready, with sign-in for your two staff and your bookings already in it.']
+def chat(i, prompt):
+    rows = ''.join('<li class="mcp-step" style="--i:%d"><span class="mcp-call"><b>bolt</b> %s <i>%s</i></span><span class="mcp-ok">✓ %s</span></li>' % (k + 1, E(t), E(arg), E(res)) for k, (t, arg, res) in enumerate(CHATS[i]))
+    n = len(CHATS[i])
+    return ('<div class="mcp-chat%s" data-chat="%d"%s>' % (' is-on' if i == 0 else '', i, '' if i == 0 else ' aria-hidden="true"')
+            + '<p class="mcp-msg mcp-msg--you" style="--i:0"><span>You</span>%s</p>' % E(prompt)
+            + '<ul class="mcp-steps">%s</ul>' % rows
+            + '<p class="mcp-msg mcp-msg--ai" style="--i:%d"><span>Claude <em>%s</em></span>%s</p>' % (n + 1, E(TOKENS[i]), E(REPLIES[i]))
+            + '</div>')
+visual = ('<div class="mcp-window sc-on-dark" aria-label="An assistant chat replaying the request in view"><div class="mcp-window-bar"><i></i><i></i><i></i><span>Claude · Bolt MCP connected</span></div>'
+          '<div class="mcp-window-body">' + ''.join(chat(i, p) for i, (l, p, icon) in enumerate(PROMPTS)) + '</div></div>')
+asked = ('<section class="section section--bordered mcp-asked" id="example-prompts"> <div class="section-inner"> <div class="mcp-asked-layout"> '
+         '<div class="mcp-asked-side"> <div class="unlocks-header"> <p class="section-eyebrow eyebrow-scramble">What people do with it</p> <h2 class="section-headline">Say it once, where you already said it</h2> '
          '<p class="section-sub unlocks-sub">The notes, specs and spreadsheets your assistant already has are the prompt. Here’s what early users asked for.</p> </div> '
-         '<div class="unlocks-grid">' + cards_html + '</div> </div> </div> </section>')
+         + visual + ' </div> <div class="unlocks-grid mcp-asked-cards">' + cards_html + '</div> </div> </div> </section>')
 sub1(r'<section class="section uc2-pg" id="example-prompts">.*?</section>', asked)
 
 # ── no stats strip, template rail or customer stories (private beta) ──
@@ -171,11 +195,43 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .hm-closing-strip .hero-form-row { display: flex; }
 .hm-closing-strip .hero-email-input { flex: 1 1 auto; min-width: 0; }
 @media (max-width: 768px) { .hm-closing-strip { margin-top: 24px; } }
-/* five request cards: 3 + 2 with the last row centred (solutions.html's 6-column trick) */
-@media (min-width: 1025px) {
-  .mcp-asked .unlocks-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .mcp-asked .unlock-card { grid-column: span 2; }
-  .mcp-asked .unlock-card:nth-child(4) { grid-column: 2 / span 2; }
+/* "What people do with it": header + an assistant chat pinned on the left, the five request cards scroll on the right;
+   the chat replays whichever card sits in the middle of the screen (Gary, 2026-11-30) */
+.mcp-asked .unlocks-visual { display: none; }
+.mcp-asked-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 72px; align-items: stretch; }
+.mcp-asked-side { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+.mcp-asked-cards { align-self: start; }
+.mcp-asked .unlocks-header { margin: 0; }
+.mcp-asked-cards { display: flex !important; flex-direction: column; gap: 20px; }
+.mcp-asked .unlock-card { transition: border-color .35s ease, background-color .35s ease; }
+.mcp-asked .unlock-card.is-current { border-color: rgba(20,136,252,0.45); }
+.mcp-window { position: sticky; top: max(calc(69px + 24px), calc(50vh - 190px)); border-radius: 12px; overflow: hidden; background: #0e0f12; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 30px 60px -28px rgba(10,20,40,0.55); color: #fff; }
+.mcp-window-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.07); background: #15161a; }
+.mcp-window-bar i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.16); flex: none; }
+.mcp-window-bar span { margin-left: 8px; font: 500 12px/1 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.5); }
+.mcp-window-bar span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: #2dd4a7; vertical-align: 1px; }
+.mcp-window-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 22px 22px 24px; min-height: 340px; }
+.mcp-chat { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; visibility: hidden; }
+.mcp-chat.is-on { visibility: visible; }
+.mcp-chat > *, .mcp-step { opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .45s cubic-bezier(0.22,1,0.36,1); }
+.mcp-chat.is-on > *, .mcp-chat.is-on .mcp-step { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 0.32s + 0.05s); }
+.mcp-chat.is-on .mcp-steps { transition-delay: 0.2s; }
+.mcp-msg { margin: 0; font: 400 14px/1.55 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.86); }
+.mcp-msg span { display: block; margin-bottom: 4px; font: 700 11px/1 var(--sc-font-label, sans-serif); letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+.mcp-msg em { font-style: normal; margin-left: 8px; padding: 2px 6px; border-radius: 999px; background: rgba(20,136,252,0.18); color: #7cbfff; letter-spacing: 0; text-transform: none; font: 600 11px/1 var(--sc-font-sans, sans-serif); }
+.mcp-msg--you { align-self: flex-end; max-width: 88%; padding: 12px 14px; border-radius: 12px 12px 4px 12px; background: #1d1f25; }
+.mcp-steps { list-style: none; margin: 0; padding: 12px 14px; border-radius: 10px; background: #090a0c; border: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column; gap: 10px; font: 400 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.mcp-step { display: flex; flex-direction: column; gap: 2px; }
+.mcp-call { color: rgba(255,255,255,0.75); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcp-call b { font-weight: 400; color: #7cbfff; }
+.mcp-call i { font-style: normal; color: rgba(255,255,255,0.38); }
+.mcp-ok { color: #2dd4a7; }
+@media (prefers-reduced-motion: reduce) { .mcp-chat > *, .mcp-step { transition: none; } }
+@media (max-width: 1024px) {
+  .mcp-asked-layout { grid-template-columns: 1fr; }
+  .mcp-asked-side { gap: 0; }
+  .mcp-window { display: none; }   /* tablets + phones: the cards alone */
+  .mcp-asked-cards { margin-top: 32px; gap: 16px; }
 }
 /* four steps: the template's timeline is built for three */
 @media (min-width: 769px) { .how-steps.how-steps--four { grid-template-columns: repeat(4, 1fr); } }
@@ -185,6 +241,32 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 </style>
 '''
 out = out.replace('</head>', STYLE + '</head>', 1)
+SCRIPT = """<script id="mcp-page-js">
+/* the request card at the reading line drives the pinned chat (desktop only: the chat is hidden below 1025) */
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('.mcp-asked-cards .unlock-card'));
+  var chats = [].slice.call(document.querySelectorAll('.mcp-chat'));
+  if (!cards.length || !chats.length) return;
+  var cur = -1, raf = 0;
+  function set(i) {
+    if (i === cur) return; cur = i;
+    cards.forEach(function (c, k) { c.classList.toggle('is-current', k === i); });
+    chats.forEach(function (c, k) { var on = k === i; c.classList.toggle('is-on', on); if (on) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true'); });
+  }
+  function pick() {
+    raf = 0;
+    /* the last card whose top has passed 40% of the screen; the first one until then */
+    var line = innerHeight * 0.4, best = 0;
+    cards.forEach(function (c, k) { if (c.getBoundingClientRect().top < line) best = k; });
+    set(best);
+  }
+  addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(pick); }, { passive: true });
+  addEventListener('resize', pick);
+  pick();
+})();
+</script>
+"""
+out = out.replace('</body>', SCRIPT + '</body>', 1)
 
 dst = os.path.join(ROOT, 'marketing/solutions/bolt-mcp')
 os.makedirs(dst, exist_ok=True)
