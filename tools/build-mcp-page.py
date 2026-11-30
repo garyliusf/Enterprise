@@ -81,26 +81,26 @@ def node(x, y, w, h, i, name, path, color, uid, fs):
     g += '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"%s>%s</svg>' % (x + 7 + pad, y + 7 + pad, ic - 2 * pad, ic - 2 * pad, vb, ' fill="%s"' % color if color else '', inner)
     g += '<text x="%g" y="%g" class="mcp-node-txt" style="font-size:%gpx">%s</text>' % (x + 7 + ic + 10, y + h / 2 + fs * 0.36, fs, name)
     return g + '</g>'
-def snode(x, y, w, h, i, name, path, color, uid, fs):
-    """phones: a logo circle with the name under it"""
-    c = 22
+def tnode(tx, ty, S, i, name, path, color, uid, fs):
+    """an app-icon tile centred on (tx, ty), S across, the name under it"""
     g = '<g class="mcp-node" style="--i:%d">' % i
-    cx0, cy0 = x + w / 2, y + c
     if path is None:
+        q = S * 0.42
         for k in range(3):
-            g += '<circle cx="%g" cy="%g" r="%g" class="mcp-more-dot" style="--k:%d"/>' % (cx0 - 16 + k * 16, cy0, 12, k)
+            g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-more-dot" style="--k:%d"/>' % (tx - q * 1.25 + k * q * 0.75 - q / 2 + q * 0.25, ty - q / 2, q, q, q * 0.28, k)
     else:
         vb, inner = logo_inner(path, uid)
-        g += '<circle cx="%g" cy="%g" r="%g" class="mcp-node-dot"/>' % (cx0, cy0, c)
-        g += '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"%s>%s</svg>' % (cx0 - 11, cy0 - 11, 22, 22, vb, ' fill="%s"' % color if color else '', inner)
-    g += '<text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--under" text-anchor="middle" style="font-size:%gpx">%s</text>' % (cx0, y + 2 * c + 17, fs, name)
+        g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-tile"/>' % (tx - S / 2, ty - S / 2, S, S, S * 0.28)
+        ic = S * 0.5
+        g += '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"%s>%s</svg>' % (tx - ic / 2, ty - ic / 2, ic, ic, vb, ' fill="%s"' % color if color else '', inner)
+    g += '<text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--under%s" text-anchor="middle" style="font-size:%gpx">%s</text>' % (tx, ty + S / 2 + fs + 8, ' mcp-node-txt--more' if path is None else '', fs, name)
     return g + '</g>'
-def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, stacked=False):
-    """nodes: (x, y, w, h, anchor_x, anchor_y, end_x, end_y) per tool, in TOOLS order"""
+def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
+    """nodes: (tile_cx, tile_cy, anchor_x, anchor_y, end_x, end_y) per tool, in TOOLS order"""
     bh = bw
     paths, pulses, groups = [], [], []
     for i, (n, t) in enumerate(zip(nodes, TOOLS)):
-        x, y, w, h, ax, ay, ex, ey = n
+        tx, ty, ax, ay, ex, ey = n
         if abs(ex - ax) > abs(ey - ay):   # horizontal run
             mx = (ax + ex) / 2
             d = 'M%g %g C%g %g %g %g %g %g' % (ax, ay, mx, ay, mx, ey, ex, ey)
@@ -110,37 +110,36 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, stacked=False):
         more = t[1] is None
         paths.append('<path d="%s" class="mcp-line%s"/>' % (d, ' mcp-line--more' if more else ''))
         if not more: pulses.append('<path d="%s" class="mcp-pulse" pathLength="100" style="--i:%d"/>' % (d, i))
-        groups.append((snode if stacked else node)(x, y, w, h, i, t[0], t[1], t[2], uid + str(i), fs))
+        groups.append(tnode(tx, ty, S, i, t[0], t[1], t[2], uid + str(i), fs))
     bolt = ('<g class="mcp-bolt"><rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-bolt-box"/>'
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
             '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="#fff"/></svg></g>') % (
         cx - bw / 2, cy - bh / 2, bw, bh, bw / 2, cx, cy, bw * 0.62, cx - bw * 0.26, cy - bw * 0.26, bw * 0.52, bw * 0.52, B_VB, B_PATH)
     return ('<svg class="mcp-hub-svg %s" viewBox="0 0 %d %d" role="img" aria-label="Bolt MCP connects Bolt to Claude, ChatGPT, Gemini, Cursor, Codex and more">' % (cls, W, H)
             + ''.join(paths) + ''.join(pulses) + bolt + ''.join(groups) + '</svg>')
-# desktop: three tools each side
-W, H, cx, cy, bw = 1000, 300, 500, 150, 104
-L = [(60, 22, 190, 56), (40, 122, 210, 56), (60, 222, 190, 56)]
+# desktop: three tiles each side on a shallow arc
+W, H, cx, cy, bw, S = 1000, 340, 500, 165, 104, 60
+ROWS = [(170, 48), (110, 165), (170, 282)]
 desk = []
-for k, (x, y, w, h) in enumerate(L):
+for k, (tx, ty) in enumerate(ROWS):
     dy = -30 + k * 30
-    desk.append((x, y, w, h, x + w, y + h / 2, cx - (((bw / 2) ** 2 - dy ** 2) ** 0.5), cy + dy))
-for k, (x, y, w, h) in enumerate(L):
-    rx = W - x - w
+    desk.append((tx, ty, tx + S / 2, ty, cx - (((bw / 2) ** 2 - dy ** 2) ** 0.5), cy + dy))
+for k, (tx, ty) in enumerate(ROWS):
     dy = -30 + k * 30
-    desk.append((rx, y, w, h, rx, y + h / 2, cx + (((bw / 2) ** 2 - dy ** 2) ** 0.5), cy + dy))
-hub_desk = hub(W, H, cx, cy, bw, desk, 17, 'd', 'mcp-hub-svg--wide')
-# phones: three tools above, three below (logo circles, names underneath)
-W2, H2, cx2, cy2, bw2 = 360, 420, 180, 210, 84
+    desk.append((W - tx, ty, W - tx - S / 2, ty, cx + (((bw / 2) ** 2 - dy ** 2) ** 0.5), cy + dy))
+hub_desk = hub(W, H, cx, cy, bw, desk, 15, 'd', 'mcp-hub-svg--wide', S)
+# phones: three tiles above, three below
+W2, H2, cx2, cy2, bw2, S2 = 360, 440, 180, 220, 84, 48
 mob = []
 for k in range(3):
-    x, y, w, h = k * 120, 6, 120, 68
+    tx, ty = 60 + k * 120, 30
     dx = -24 + k * 24
-    mob.append((x, y, w, h, x + w / 2, y + 70, cx2 + dx, cy2 - (((bw2 / 2) ** 2 - dx ** 2) ** 0.5)))
+    mob.append((tx, ty, tx, ty + S2 / 2 + 26, cx2 + dx, cy2 - (((bw2 / 2) ** 2 - dx ** 2) ** 0.5)))
 for k in range(3):
-    x, y, w, h = k * 120, H2 - 76, 120, 68
+    tx, ty = 60 + k * 120, H2 - 58
     dx = -24 + k * 24
-    mob.append((x, y, w, h, x + w / 2, y - 4, cx2 + dx, cy2 + (((bw2 / 2) ** 2 - dx ** 2) ** 0.5)))
-hub_mob = hub(W2, H2, cx2, cy2, bw2, mob, 12.5, 'm', 'mcp-hub-svg--narrow', stacked=True)
+    mob.append((tx, ty, tx, ty - S2 / 2 - 4, cx2 + dx, cy2 + (((bw2 / 2) ** 2 - dx ** 2) ** 0.5)))
+hub_mob = hub(W2, H2, cx2, cy2, bw2, mob, 12.5, 'm', 'mcp-hub-svg--narrow', S2)
 HUB = '<div class="mcp-hub">' + hub_desk + hub_mob + '</div>'
 sub1(r'<div class="hero-collage hero-collage--templates">.*?(?=\s*</div>\s*</div>\s*</div>\s*</section>)', HUB)
 out = out.replace('hero-section hero-section--sol hero-section--split', 'hero-section hero-section--sol mcp-hero', 1)
@@ -397,6 +396,7 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-line { fill: none; stroke: rgba(110,150,220,0.5); stroke-width: 1.5; }
 .mcp-pulse { fill: none; stroke: #7cbfff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 10 100; stroke-dashoffset: 110; opacity: 0.9; animation: mcp-pulse 3.6s cubic-bezier(0.45,0,0.25,1) infinite; animation-delay: calc(var(--i) * 0.6s); filter: drop-shadow(0 0 4px rgba(124,191,255,0.9)); }
 @keyframes mcp-pulse { 0% { stroke-dashoffset: 110; opacity: 0; } 8% { opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 62%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.mcp-node-tile { fill: #fff; stroke: rgba(124,160,230,0.45); stroke-width: 1; filter: drop-shadow(0 10px 22px rgba(5,10,30,0.45)); }
 .mcp-node-box { fill: #0e1430; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
 .mcp-node-dot { fill: #fff; stroke: rgba(124,160,230,0.5); stroke-width: 1; filter: drop-shadow(0 6px 14px rgba(10,20,50,0.35)); }
 .mcp-line--more { stroke-dasharray: 2 6; stroke-linecap: round; }
@@ -434,6 +434,7 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-ui-btns { display: flex; align-items: center; gap: 9px; }
 .mcp-ui-btn { display: inline-flex; justify-content: center; padding: 6px 10px; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 10.5px; transition: background-color .3s ease .15s; }
 .mcp-ui-btn--full { display: flex; }
+.mcp-ui-btn .rx-sw > i, .mcp-consent-btn .rx-sw > i { justify-self: center; }   /* both labels share one slot sized to the longer: centre the shorter (Gary) */
 .rx-tile:is(:hover, .is-live) .mcp-ui-btn { background: #0d9b7a; }
 .mcp-ui-ghost { color: #5b6170; font-size: 10.5px; }
 .mcp-ui-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 7px; background: #eef0f4; font-size: 10.5px; text-align: center; }
