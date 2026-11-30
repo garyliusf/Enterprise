@@ -57,7 +57,7 @@ BOLT = re.search(r'<svg viewBox="0 0 85 24"[^>]*>.*?</svg>', out, re.S).group(0)
 BOLT_INNER = re.sub(r'^<svg[^>]*>|</svg>$', '', BOLT.strip(), flags=re.S)
 B_PATH = re.search(r'<path fill-rule="evenodd" clip-rule="evenodd" d="([^"]+)"', BOLT).group(1)
 _n = [float(v) for v in re.findall(r'-?\d+\.?\d*', B_PATH)]
-B_VB = '%g %g %g %g' % (min(_n[0::2]) - 0.5, min(_n[1::2]) - 0.5, max(_n[0::2]) - min(_n[0::2]) + 1, max(_n[1::2]) - min(_n[1::2]) + 1)
+B_VB = '-0.5 0.42 18.96 23.83'   # the glyph's real outline (getBBox 0 0.92 17.96 22.83) + 0.5: the control points overshoot on the right, which pushed the b off-centre (Gary)
 def bmark(fill='#fff'):
     return '<svg viewBox="%s" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="%s"/></svg>' % (B_VB, B_PATH, fill)
 B_CHIP = '<span class="mcp-b" title="Bolt">' + bmark() + '</span>'
@@ -328,7 +328,7 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-window-bar i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.16); flex: none; }
 .mcp-window-bar span { margin-left: 8px; font: 600 12px/1 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.7); }
 .mcp-window-bar b { margin-left: auto; font: 500 11px/1 var(--sc-font-sans, sans-serif); color: #2dd4a7; }
-.mcp-window-bar b::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #2dd4a7; vertical-align: 1px; }
+
 .mcp-window-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 22px 22px 24px; min-height: 420px; }
 .mcp-chat { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; visibility: hidden; }
 .mcp-chat.is-on { visibility: visible; }
@@ -468,7 +468,7 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-who .mcp-b, .mcp-ui-who .mcp-b { margin-left: 1px; }
 .mcp-ui-who span.mcp-b { background: #1488FC; width: 16px; height: 16px; border-radius: 4px; }
 .mcp-ui-who span.mcp-b svg { width: 9px; height: 9px; }
-.mcp-window-bar b { display: inline-flex; align-items: center; gap: 6px; }
+.mcp-window-bar b { display: inline-flex; align-items: center; gap: 6px; line-height: 14px; }   /* the b chip is the status mark: no extra dot */
 .mcp-window-bar b .mcp-b { width: 14px; height: 14px; } .mcp-window-bar b .mcp-b svg { width: 8px; height: 8px; }
 .mcp-bl svg { width: 12px !important; height: 12px !important; }
 /* four steps: the template's timeline is built for three */
