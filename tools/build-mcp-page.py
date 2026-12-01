@@ -333,7 +333,10 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .hm-closing-strip .hero-email-input { flex: 1 1 auto; min-width: 0; background: #fff !important; color: #111318 !important; border: 1px solid #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* a solid, obvious field on the blue band (Gary) */
 .hm-closing-strip .hero-email-input::placeholder { color: #6b7280 !important; opacity: 1; }
 .hm-closing-strip .hero-email-input:focus { outline: none; border-color: #1488FC !important; box-shadow: 0 0 0 3px rgba(20,136,252,0.35); }
-@media (max-width: 768px) { .hm-closing-strip { margin-top: 24px; } }
+@media (max-width: 768px) { .hm-closing-strip { margin-top: 24px; }
+  .hm-closing-strip .hero-form-row { flex-direction: column; gap: 8px; background: none; overflow: visible; }
+  .hm-closing-strip .hero-form-row .hero-email-input { width: 100%; flex: none; border-radius: 6px !important; }
+  .hm-closing-strip .hero-form-row .hero-cta-button { width: 100%; border-radius: 6px !important; } }
 /* "What people do with it": header + an assistant chat pinned on the left, the five request cards scroll on the right;
    the chat replays whichever card sits in the middle of the screen (Gary, 2026-11-30) */
 .mcp-asked .unlocks-visual { display: none; }
@@ -550,15 +553,13 @@ html[data-theme="light"] .mcp-bolt-orbit { stroke: rgba(20,100,220,0.5); }
 .mcp-ui--one .mcp-consent-logos { margin: 0; }
 /* title on top, card pinned to the bottom-left of every tile, so the six line up whatever the title wraps to (Gary, 2026-12-01) */
 .rx-bento :is(.rx-tile--web, .rx-tile--crm) .rx-desc { max-width: none; }
-html:not(.mcp-tiles-bottom) .rx-bento .rx-tile .rx-copy { order: -1; }
+.rx-bento .rx-tile .rx-copy { order: -1; }
 .rx-bento .rx-tile .rx-stage { position: static; }
 .rx-bento .rx-tile .rx-float.mcp-float { top: auto; right: auto; left: 24px; bottom: 24px; transform-origin: 0 100%; }
-html.mcp-tiles-bottom .rx-bento .rx-tile .rx-float.mcp-float { bottom: 150px; }
-html.mcp-tiles-bottom .rx-bento .rx-tile { background: #111; }
 /* the small tiles' photos frame heads at the very top: start them below the title, the tile's dark ground fades into them */
-html:not(.mcp-tiles-bottom) .rx-bento :is(.rx-tile--app, .rx-tile--calc, .rx-tile--tenant, .rx-tile--parcel) .rx-photo { top: 96px; height: calc(100% - 96px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px); mask-image: linear-gradient(to bottom, transparent 0, #000 64px); }
+.rx-bento :is(.rx-tile--app, .rx-tile--calc, .rx-tile--tenant, .rx-tile--parcel) .rx-photo { top: 96px; height: calc(100% - 96px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px); mask-image: linear-gradient(to bottom, transparent 0, #000 64px); }
 .rx-bento .rx-tile { background: #0b0d12; }
-html:not(.mcp-tiles-bottom) .rx-bento .rx-tile .rx-scrim { background: linear-gradient(to bottom, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.45) 30%, rgba(5,8,16,0) 55%), linear-gradient(to top, rgba(5,8,16,0.35), rgba(5,8,16,0) 30%); }
+.rx-bento .rx-tile .rx-scrim { background: linear-gradient(to bottom, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.45) 30%, rgba(5,8,16,0) 55%), linear-gradient(to top, rgba(5,8,16,0.35), rgba(5,8,16,0) 30%); }
 @media (max-width: 768px) { .rx-tile .rx-float.mcp-float { width: min(268px, calc(100% - 48px)) !important; } }
 /* "Sign in once" tile: an allow-access card in place of the parcel map */
 .rx-map.mcp-consent { display: grid; place-items: center; background: #fff; color: #111318; }
@@ -591,18 +592,6 @@ html:not(.mcp-tiles-bottom) .rx-bento .rx-tile .rx-scrim { background: linear-gr
 </style>
 '''
 out = out.replace('</head>', STYLE + '</head>', 1)
-# review-only debugging switch (Gary's nav flashes): ?off=hub,chat,tiles,canvas turns suspects off one by one
-DEBUG = """<script id="mcp-debug-off">(function(){var o=(new URLSearchParams(location.search).get('off')||'').split(',');o.forEach(function(k){if(k)document.documentElement.classList.add('mcp-off-'+k.trim());});if(new URLSearchParams(location.search).get('tiles')==='bottom')document.documentElement.classList.add('mcp-tiles-bottom');})();</script>
-<style id="mcp-debug-off-css">
-html.mcp-off-hub .mcp-hub { display: none !important; }
-html.mcp-off-chat .mcp-window { display: none !important; }
-html.mcp-off-tiles .rx-tile *, html.mcp-off-tiles .rx-tile { transition: none !important; animation: none !important; }
-html.mcp-off-tiles .rx-bento { pointer-events: none; }
-html.mcp-off-canvas canvas { display: none !important; }
-html.mcp-off-canvas .hm-closing-video { display: none !important; }
-</style>
-"""
-out = out.replace('</head>', DEBUG + '</head>', 1)
 SCRIPT = """<script id="mcp-page-js">
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
