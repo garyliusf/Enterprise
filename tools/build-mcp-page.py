@@ -159,7 +159,7 @@ for k in range(3):
     mob.append((tx, ty, tx, ty - S2 / 2 - 4, cx2 + dx, cy2 + (((bw2 / 2) ** 2 - dx ** 2) ** 0.5)))
 hub_mob = hub(W2, H2, cx2, cy2, bw2, mob, 12.5, 'm', 'mcp-hub-svg--narrow', S2)
 HUB = '<div class="mcp-hub">' + hub_desk + hub_mob + '</div>'
-sub1(r'<div class="hero-collage hero-collage--templates">.*?(?=\s*</div>\s*</div>\s*</div>\s*</section>)', HUB)
+sub1(r'<div class="hero-collage hero-collage--templates">.*?</div>(?=\s*</div>\s*</div>\s*</section>)', HUB)   # the collage's own </div> goes too (a stray close broke production's wrapper)
 out = out.replace('hero-section hero-section--sol hero-section--split', 'hero-section hero-section--sol mcp-hero', 1)
 sub1(r'(<div class="hero-text">)', lambda m: m.group(1) + ' <ul class="mcp-hero-pills"><li>Bolt MCP</li><li>Private beta</li></ul>')
 
@@ -336,7 +336,9 @@ FAQ = [('Which assistants does it work with?', 'Claude, ChatGPT, Claude Code, Co
 item = re.search(r'<div class="ms-faq-item">.*?</div></div>\s*</div>', out, re.S).group(0)
 icon = re.search(r'<span class="ms-faq-icon">.*?</span>', item, re.S).group(0)
 items = ' '.join('<div class="ms-faq-item"> <button class="ms-faq-q">%s%s</button>  <div class="ms-faq-a"><div class="ms-faq-a-inner"><p>%s</p>\n</div></div> </div>' % (E(q), icon, E(a)) for q, a in FAQ)
-sub1(r'(<div class="ms-faq-list">).*?(</div>\s*</div>\s*</div>\s*</section>)', lambda m: m.group(1) + ' ' + items + ' ' + m.group(2))
+# the list runs to its section's end: list </div> + .ms-faq-inner </div> (a stray third close broke production's wrapper)
+_fi = out.index('<div class="ms-faq-list">'); _fj = out.index('</section>', _fi)
+out = out[:_fi] + '<div class="ms-faq-list"> ' + items + ' </div> </div> ' + out[_fj:]
 sub1(r'(<p class="ms-faq-eyebrow eyebrow-scramble">FAQ</p>)\s*(</div>)', lambda m: m.group(1) + ' <h2 class="ms-faq-headline">Everything you need to know</h2> ' + m.group(2))
 
 # ── closing band: request access (Donald's HubSpot strip; staging does not submit) ──
@@ -573,6 +575,7 @@ html[data-theme="light"] .mcp-bolt-orbit { stroke: rgba(20,100,220,0.5); }
 .mcp-window-bar b { display: inline-flex; align-items: center; gap: 6px; line-height: 14px; }   /* the b chip is the status mark: no extra dot */
 .mcp-window-bar b .mcp-b { width: 14px; height: 14px; } .mcp-window-bar b .mcp-b svg { width: 8px; height: 8px; }
 .mcp-bl svg { width: 12px !important; height: 12px !important; }
+#how-it-works .how-header .section-sub { max-width: 560px !important; }   /* staging's measure; production's route sets its own */
 /* four steps: the template's timeline is built for three */
 @media (min-width: 769px) { .how-steps.how-steps--four { grid-template-columns: repeat(4, 1fr); } }
 .how-steps-wrap.line-active .how-step:nth-child(4) .how-step-node { animation: nodePop 0.45s cubic-bezier(0.34,1.56,0.64,1) 1.65s both; }
