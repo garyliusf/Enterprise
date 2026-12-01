@@ -62,7 +62,7 @@ def bmark(fill='#fff'):
     return '<svg viewBox="%s" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="%s"/></svg>' % (B_VB, B_PATH, fill)
 B_CHIP = '<span class="mcp-b" title="Bolt">' + bmark() + '</span>'
 TOOLS = [('Claude', 'marketing/images/mcp/claude.svg', '#D97757'), ('ChatGPT', 'marketing/images/mcp/openai.svg', '#111'),
-         ('Claude Code', 'marketing/images/mcp/claude.svg', '#D97757'), ('Grok Build', 'marketing/images/mcp/grok.svg', '#111'),
+         ('Claude Code', 'marketing/images/mcp/claude.svg', '#D97757'), ('Grok Build', 'marketing/images/mcp/grok-build.svg', '#111'),
          ('Codex', 'marketing/images/mcp/openai.svg', '#111'), ('and more', None, None)]
 def node(x, y, w, h, i, name, path, color, uid, fs):
     r = h / 2
