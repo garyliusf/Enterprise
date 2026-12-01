@@ -180,7 +180,7 @@ RESULTS = [
   site('Preview ready', 'bluebird-dental', '<span class="mcp-sk mcp-sk--hero"></span><span class="mcp-new">New-patient form<i>Name</i><i>Phone</i><em>Book a visit</em></span><span class="mcp-sk mcp-sk--row">Opening hours</span>'),
   '<div class="mcp-res mcp-res--plan"><p class="mcp-res-title">Plan · class pass <b class="mcp-pill mcp-pill--wait">Waiting for you</b></p><ol><li>Class pass page</li><li>Pricing table</li><li>Checkout</li><li>Confirmation email</li></ol><div class="mcp-res-btns"><em>Approve</em><span>Change something</span></div></div>',
   site('Live', 'emberandoak.coffee', '<span class="mcp-price"><b>House blend</b><s>$16</s><i>$18</i></span><span class="mcp-price"><b>Single origin</b><s>$19</s><i>$21</i></span><span class="mcp-price"><b>Subscription</b><s>$32</s><i>$35</i></span><span class="mcp-note">Closed Friday, December 26</span>'),
-  site('Preview ready', 'northside-bookings', '<span class="mcp-form"><i>Your name</i><i>Date</i><em>Send request</em></span><span class="mcp-fixed">' + CHECK + 'Requests arrive again</span>'),
+  site('Preview ready', 'northside-bookings', '<span class="mcp-form"><i>Your name</i><i>Date</i><em>Send request</em></span><span class="mcp-fixed">' + CHECK + 'Fixed: a test booking went through</span>'),
   '<div class="mcp-res mcp-res--app"><div class="mcp-res-bar"><i></i><i></i><i></i><span>Studio bookings</span><b class="mcp-pill">App ready</b></div><div class="mcp-res-body"><span class="mcp-row mcp-row--head"><b>Client</b><b>Class</b><b>Date</b></span><span class="mcp-row"><b>Ana R.</b><b>Reformer</b><b>Mon 9:00</b></span><span class="mcp-row"><b>Theo P.</b><b>Mat</b><b>Tue 18:00</b></span><span class="mcp-row"><b>Jo L.</b><b>Reformer</b><b>Wed 7:30</b></span><span class="mcp-staff"><i>AM</i><i>KS</i>2 staff can sign in</span></div></div>',
 ]
 def chat(i, prompt):
@@ -362,7 +362,8 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-sk--row { padding: 8px 10px; color: #7a8090; font-size: 11px; }
 .mcp-new { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 2px #1488FC; font-weight: 600; font-size: 11.5px; }
 .mcp-new i, .mcp-form i { flex: 1 1 80px; font-style: normal; font-weight: 400; padding: 6px 8px; border-radius: 5px; border: 1px solid #dfe2e8; color: #8a90a0; font-size: 11px; }
-.mcp-new em, .mcp-form em, .mcp-res-btns em { font-style: normal; padding: 6px 10px; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 11px; }
+.mcp-new em, .mcp-form em, .mcp-res-btns em { font-style: normal; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; min-height: 26px; line-height: 1; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 11px; }   /* label centred in the box (Gary) */
+.mcp-new i, .mcp-form i { display: inline-flex; align-items: center; min-height: 26px; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1; }
 .mcp-new { flex-direction: row; } .mcp-new::first-line { }
 .mcp-res--plan { padding: 12px 14px 14px; }
 .mcp-res-title { display: flex; align-items: center; margin: 0 0 8px; font-weight: 600; font-size: 12.5px; }
