@@ -338,7 +338,9 @@ sub1(r'(<section class="hm-closing"> <p class="footer-eyebrow eyebrow-scramble">
 STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access strip sits where the closing band's prompt box was */
 .hm-closing-strip { width: min(640px, 100%); margin: 32px auto 0; }
 .hm-closing-strip .hero-form-row { display: flex; }
-.hm-closing-strip .hero-email-input { flex: 1 1 auto; min-width: 0; }
+.hm-closing-strip .hero-email-input { flex: 1 1 auto; min-width: 0; background: #fff !important; color: #111318 !important; border: 1px solid #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* a solid, obvious field on the blue band (Gary) */
+.hm-closing-strip .hero-email-input::placeholder { color: #6b7280 !important; opacity: 1; }
+.hm-closing-strip .hero-email-input:focus { outline: none; border-color: #1488FC !important; box-shadow: 0 0 0 3px rgba(20,136,252,0.35); }
 @media (max-width: 768px) { .hm-closing-strip { margin-top: 24px; } }
 /* "What people do with it": header + an assistant chat pinned on the left, the five request cards scroll on the right;
    the chat replays whichever card sits in the middle of the screen (Gary, 2026-11-30) */
