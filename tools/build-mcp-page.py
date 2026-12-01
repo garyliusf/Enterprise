@@ -263,7 +263,7 @@ def head(): return '<p class="mcp-ui-who"><span><svg viewBox="%s" fill="#D97757"
 SW = lambda a, b: '<span class="rx-sw"><i>%s</i><i>%s</i></span>' % (a, b)
 FLOATS = {
   'web': ask('Find my Bella Vista project') + '<div class="mcp-ui">' + head()
-         + '<div class="mcp-ui-proj"><span class="mcp-ui-thumb" style="background-image:url(\'%ssol-bellavista.webp\')"></span><span><b>Trattoria Bellavista</b><small>Edited 2 days ago</small></span></div>' % SHOTS
+         + '<div class="mcp-ui-proj"><span class="mcp-ui-thumb" style="background-image:url(\'%ssol-bellavista.webp\')"></span><span><b>Trattoria Bellavista</b><small>' % SHOTS + SW('Edited 2 days ago', 'Found &middot; 1 of 14 projects') + '</small></span></div>'
          + '<div class="mcp-ui-links"><span>Open editor</span><span>Preview</span><span class="is-live">Live site</span></div></div>',
   'crm': ask('Add a private dining page. Show me the plan first.') + '<div class="mcp-ui">' + head()
          + '<p class="mcp-ui-sub">Bolt&rsquo;s plan</p><ol class="mcp-ui-plan"><li>Private dining page with photos</li><li>Enquiry form for groups</li><li>Link it from the menu</li></ol>'
@@ -272,9 +272,10 @@ FLOATS = {
          + '<p class="mcp-ui-sub">Where should it go?</p><div class="mcp-ui-seg"><span>Preview</span><span class="is-on">Production</span></div>'
          + '<span class="mcp-ui-btn mcp-ui-btn--full">' + SW('Publish to production', 'Live &check;') + '</span></div>',
   'calc': '<div class="mcp-ui">' + head()
-          + '<p class="mcp-ui-done"><b>Done</b> &middot; 2 pages changed</p>'
-          + '<div class="mcp-ui-meter"><span>This task</span><b>18k tokens</b></div><div class="mcp-ui-meter"><span>Left this month</span><b>' + SW('82%', '81%') + '</b></div>'
-          + '<span class="mcp-ui-bar"><i></i></span></div>',
+          + '<p class="mcp-ui-done">' + SW('<span class="mcp-ui-spin"></span>Updating the menu&hellip;', '<b>Done</b> &middot; 2 pages changed') + '</p>'
+          + '<div class="mcp-ui-meter"><span>This task</span><b><span data-mcp-count="0,18240" data-mcp-fmt="tokens">0 tokens</span></b></div>'
+          + '<span class="mcp-ui-plan-bar"><i class="mcp-ui-used"></i><i class="mcp-ui-task"></i></span>'
+          + '<div class="mcp-ui-meter"><span>Left this month</span><b><span data-mcp-count="85,81" data-mcp-fmt="pct">85%</span></b></div></div>',
   'tenant': ask('Read the Bella Vista project first') + '<div class="mcp-ui">' + head()
             + '<ul class="mcp-ui-read"><li><span>Pages</span><b>12</b></li><li><span>Files</span><b>48</b></li><li><span>Chat with Bolt</span><b>' + SW('96', '142') + ' messages</b></li></ul>'
             + '<p class="mcp-ui-status">' + SW('Reading&hellip;', 'Got the full picture &check;') + '</p></div>',
@@ -438,6 +439,15 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-bolt-ring { fill: none; stroke: rgba(124,191,255,0.4); stroke-width: 1.2; opacity: 0; animation: mcp-ring 2.6s ease-out infinite; animation-delay: 1.4s; transform-box: fill-box; transform-origin: center; }   /* its own slow breath: the lines arrive out of step */
 @keyframes mcp-ring { 0% { opacity: 0; transform: scale(0.9); } 25% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1.32); } }
 @media (prefers-reduced-motion: reduce) { .mcp-pulse, .mcp-bolt-ring { animation: none; opacity: 0; } .mcp-node, .mcp-bolt, .mcp-line, .mcp-line--more { animation: none; opacity: 1; stroke-dashoffset: 0; } }
+/* cost tile: the task's slice grows into the plan bar while its tokens count up */
+.mcp-ui-spin { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; border: 1.5px solid #c9d3e3; border-top-color: #1488FC; vertical-align: -1px; animation: mcp-spin .8s linear infinite; }
+@keyframes mcp-spin { to { transform: rotate(360deg); } }
+.mcp-ui-plan-bar { display: flex; height: 8px; border-radius: 999px; background: #e3f3ec; overflow: hidden; }
+.mcp-ui-plan-bar i { display: block; height: 100%; }
+.mcp-ui-used { width: 15%; background: #c3cad6; }
+.mcp-ui-task { width: 0; background: #F59E0B; transition: width .9s cubic-bezier(0.22,1,0.36,1) .15s; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-task { width: 4%; }
+.mcp-ui-meter b [data-mcp-count] { font-variant-numeric: tabular-nums; }
 /* tile cards = assistant-chat moments: a message from you, then Claude's answer with what Bolt did */
 .rx-tile .rx-float.mcp-float { width: 268px !important; height: auto !important; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 16px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 30px 60px -22px rgba(0,0,0,0.75); color: #111318; font: 400 11.5px/1.4 var(--sc-font-sans, sans-serif); }
 .rx-tile--app .rx-float.mcp-float { transform: scale(var(--s, 1)); }
@@ -454,7 +464,16 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-ui-links { display: flex; gap: 5px; flex-wrap: wrap; }
 .mcp-ui-links span { padding: 4px 8px; border-radius: 999px; background: #eef0f4; color: #3b4150; font-size: 10px; font-weight: 500; transition: background-color .3s ease, color .3s ease; }
 .rx-tile:is(:hover, .is-live) .mcp-ui-links span { background: #e3effe; color: #0b63c0; }
-.rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(2) { transition-delay: .12s; } .rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(3) { transition-delay: .24s; }
+/* Find any project: the match gets a found-it outline, then the links light up in turn and Live site goes green (Gary) */
+.mcp-ui-proj { box-shadow: 0 0 0 0 rgba(20,136,252,0); transition: box-shadow .35s ease, background-color .35s ease; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-proj { box-shadow: 0 0 0 1.5px #1488FC; background: #f5f9ff; }
+.mcp-ui-links span.is-live { display: inline-flex; align-items: center; gap: 5px; }
+.mcp-ui-links span.is-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #b7bfcc; transition: background-color .3s ease .5s; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-links span.is-live { background: #dff6ee; color: #0b7a5c; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-links span.is-live::before { background: #2dbf8c; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(1) { transition-delay: .25s; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(2) { transition-delay: .4s; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(3) { transition-delay: .55s; }
 .mcp-ui-plan { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; color: #3b4150; }
 .mcp-ui-btns { display: flex; align-items: center; gap: 9px; }
 .mcp-ui-btn { display: inline-flex; justify-content: center; padding: 6px 10px; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 10.5px; transition: background-color .3s ease .15s; }
@@ -506,6 +525,27 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 '''
 out = out.replace('</head>', STYLE + '</head>', 1)
 SCRIPT = """<script id="mcp-page-js">
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fmt(el, v) { return el.dataset.mcpFmt === 'pct' ? Math.round(v) + '%' : Math.round(v).toLocaleString('en-US') + ' tokens'; }
+  document.querySelectorAll('.rx-tile').forEach(function (tile) {
+    var els = [].slice.call(tile.querySelectorAll('[data-mcp-count]')); if (!els.length) return;
+    var t = 0, raf = 0;
+    function run(to) {
+      cancelAnimationFrame(raf);
+      var from = t, start = performance.now(), dur = reduce ? 1 : 1100;
+      function step(now) {
+        var k = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - k, 3); t = from + (to - from) * e;
+        els.forEach(function (el) { var r = el.dataset.mcpCount.split(',').map(Number); el.textContent = fmt(el, r[0] + (r[1] - r[0]) * t); });
+        if (k < 1) raf = requestAnimationFrame(step);
+      }
+      raf = requestAnimationFrame(step);
+    }
+    tile.addEventListener('mouseenter', function () { setTimeout(function () { run(1); }, 150); });
+    tile.addEventListener('mouseleave', function () { run(0); });
+    tile.addEventListener('rx-live', function (e) { run(e.detail ? 1 : 0); });
+  });
+})();
 /* the hub animates only while it is on screen (an offscreen SVG repainting every frame made the sticky nav drop a frame) */
 (function () {
   var hub = document.querySelector('.mcp-hub'); if (!hub || !('IntersectionObserver' in window)) return;
