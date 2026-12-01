@@ -118,10 +118,21 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
         tm = '--dur:%gs;--del:%gs' % FLOW[i % len(FLOW)]
         if not more: pulses.append('<path d="%s" class="mcp-pulse mcp-pulse--glow" pathLength="100" style="--i:%d;%s"/><path d="%s" class="mcp-pulse" pathLength="100" style="--i:%d;%s"/>' % (d, i, tm, d, i, tm))
         groups.append(tnode(tx, ty, S, i, t[0], t[1], t[2], uid + str(i), fs).replace('style="--i:%d"' % i, 'style="--i:%d;%s"' % (i, tm), 1))
-    bolt = ('<g class="mcp-bolt"><rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-bolt-box"/>'
+    R = bw / 2
+    u = uid
+    defs = ('<defs>'
+            '<radialGradient id="mcp-orb-%s" cx="50%%" cy="30%%" r="75%%"><stop offset="0" class="mcp-orb-a"/><stop offset="0.55" class="mcp-orb-b"/><stop offset="1" class="mcp-orb-c"/></radialGradient>'
+            '<linearGradient id="mcp-rim-%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mcp-rim-a"/><stop offset="0.5" class="mcp-rim-b"/></linearGradient>'
+            '<linearGradient id="mcp-bfill-%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" class="mcp-b-ice"/></linearGradient>'
+            '</defs>') % (u, u, u)
+    bolt = defs + ('<g class="mcp-bolt">'
+            '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-orbit"/>'
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
-            '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="#fff"/></svg></g>') % (
-        cx - bw / 2, cy - bh / 2, bw, bh, bw / 2, cx, cy, bw * 0.62, cx - bw * 0.26, cy - bw * 0.26, bw * 0.52, bw * 0.52, B_VB, B_PATH)
+            '<circle cx="%g" cy="%g" r="%g" fill="url(#mcp-orb-%s)" class="mcp-bolt-box"/>'
+            '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="url(#mcp-rim-%s)" stroke-width="1.6"/>'
+            '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="url(#mcp-bfill-%s)"/></svg></g>') % (
+        cx, cy, R + 13, cx, cy, R * 1.24, cx, cy, R, u, cx, cy, R - 2.5, u,
+        cx - bw * 0.27, cy - bw * 0.27, bw * 0.54, bw * 0.54, B_VB, B_PATH, u)
     return ('<svg class="mcp-hub-svg %s" viewBox="0 0 %d %d" role="img" aria-label="Bolt MCP connects Bolt to Claude, ChatGPT, Claude Code, Grok Build, Codex and more">' % (cls, W, H)
             + ''.join(paths) + ''.join(pulses) + bolt + ''.join(groups) + '</svg>')
 # desktop: three tiles each side on a shallow arc
@@ -468,10 +479,19 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 @keyframes mcp-fade { to { opacity: 1; } }
 .mcp-node { transform-box: fill-box; transform-origin: center; animation: mcp-node-in .6s cubic-bezier(0.34,1.56,0.64,1) both; animation-delay: calc(1.05s + var(--i) * 0.1s); }
 @keyframes mcp-node-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
-.mcp-bolt-box { fill: #0b1020; stroke: rgba(124,191,255,0.55); stroke-width: 1.5; }
+.mcp-bolt-box { stroke: rgba(124,191,255,0.45); stroke-width: 1; }
+.mcp-orb-a { stop-color: #2a3a63; } .mcp-orb-b { stop-color: #111a33; } .mcp-orb-c { stop-color: #070a14; }
+.mcp-rim-a { stop-color: rgba(180,215,255,0.85); } .mcp-rim-b { stop-color: rgba(180,215,255,0); }
+.mcp-b-ice { stop-color: #cfe3ff; }
+.mcp-bolt-orbit { fill: none; stroke: rgba(124,191,255,0.45); stroke-width: 1.4; stroke-dasharray: 1.5 7; stroke-linecap: round; transform-box: fill-box; transform-origin: center; animation: mcp-orbit 28s linear infinite; }
+@keyframes mcp-orbit { to { transform: rotate(360deg); } }
+html[data-theme="light"] .mcp-orb-a { stop-color: #5bb0ff; } html[data-theme="light"] .mcp-orb-b { stop-color: #1488FC; } html[data-theme="light"] .mcp-orb-c { stop-color: #0a5fc4; }
+html[data-theme="light"] .mcp-rim-a { stop-color: rgba(255,255,255,0.9); }
+html[data-theme="light"] .mcp-b-ice { stop-color: #e6f1ff; }
+html[data-theme="light"] .mcp-bolt-orbit { stroke: rgba(20,100,220,0.5); }
 .mcp-bolt-ring { fill: none; stroke: rgba(124,191,255,0.4); stroke-width: 1.2; opacity: 0; animation: mcp-ring 2.6s ease-out infinite; animation-delay: 1.4s; transform-box: fill-box; transform-origin: center; }   /* its own slow breath: the lines arrive out of step */
 @keyframes mcp-ring { 0% { opacity: 0; transform: scale(0.9); } 25% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1.32); } }
-@media (prefers-reduced-motion: reduce) { .mcp-pulse, .mcp-bolt-ring { animation: none; opacity: 0; } .mcp-node, .mcp-bolt, .mcp-line, .mcp-line--more { animation: none; opacity: 1; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .mcp-bolt-orbit { animation: none; } .mcp-pulse, .mcp-bolt-ring { animation: none; opacity: 0; } .mcp-node, .mcp-bolt, .mcp-line, .mcp-line--more { animation: none; opacity: 1; stroke-dashoffset: 0; } }
 /* cost tile: the task's slice grows into the plan bar while its tokens count up */
 .mcp-ui-spin { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; border: 1.5px solid #c9d3e3; border-top-color: #1488FC; vertical-align: -1px; animation: mcp-spin .8s linear infinite; }
 @keyframes mcp-spin { to { transform: rotate(360deg); } }
