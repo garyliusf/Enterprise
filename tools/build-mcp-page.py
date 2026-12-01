@@ -121,7 +121,7 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
     R = bw / 2
     u = uid
     defs = ('<defs>'
-            '<radialGradient id="mcp-orb-%s" cx="50%%" cy="38%%" r="70%%"><stop offset="0" class="mcp-orb-a"/><stop offset="0.55" class="mcp-orb-b"/><stop offset="1" class="mcp-orb-c"/></radialGradient>'
+            '<radialGradient id="mcp-orb-%s" cx="30%%" cy="26%%" r="85%%"><stop offset="0" class="mcp-orb-a"/><stop offset="0.55" class="mcp-orb-b"/><stop offset="1" class="mcp-orb-c"/></radialGradient>'
             '<linearGradient id="mcp-rim-%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mcp-rim-a"/><stop offset="0.5" class="mcp-rim-b"/></linearGradient>'
             '<linearGradient id="mcp-bfill-%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" class="mcp-b-ice"/></linearGradient>'
             '</defs>') % (u, u, u)
@@ -129,9 +129,8 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-orbit"/>'
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
             '<circle cx="%g" cy="%g" r="%g" fill="url(#mcp-orb-%s)" class="mcp-bolt-box"/>'
-            '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="url(#mcp-rim-%s)" stroke-width="1"/>'
             '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="url(#mcp-bfill-%s)"/></svg></g>') % (
-        cx, cy, R + 13, cx, cy, R * 1.24, cx, cy, R, u, cx, cy, R - 2.5, u,
+        cx, cy, R + 13, cx, cy, R * 1.24, cx, cy, R, u,
         cx - bw * 0.27, cy - bw * 0.27, bw * 0.54, bw * 0.54, B_VB, B_PATH, u)
     return ('<svg class="mcp-hub-svg %s" viewBox="0 0 %d %d" role="img" aria-label="Bolt MCP connects Bolt to Claude, ChatGPT, Claude Code, Grok Build, Codex and more">' % (cls, W, H)
             + ''.join(paths) + ''.join(pulses) + bolt + ''.join(groups) + '</svg>')
