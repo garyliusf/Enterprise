@@ -266,8 +266,16 @@ def ask(t): return ''   # no message bubbles on the tiles: too busy (Gary) — e
 def head(): return '<p class="mcp-ui-who"><span><svg viewBox="%s" fill="#D97757">%s</svg></span>Claude <em>with</em>%s</p>' % (CL_VB, CL, B_CHIP)
 SW = lambda a, b: '<span class="rx-sw"><i>%s</i><i>%s</i></span>' % (a, b)
 FLOATS = {
+  # Find any project = a search (Gary: the old hover made no sense): three of your projects under "bella vista";
+  # on hover the two that don't match fold away, the match is marked found and its three links slide in
   'web': ask('Find my Bella Vista project') + '<div class="mcp-ui">' + head()
-         + '<div class="mcp-ui-proj"><span class="mcp-ui-thumb" style="background-image:url(\'%ssol-bellavista.webp\')"></span><span><b>Trattoria Bellavista</b><small>' % SHOTS + SW('Edited 2 days ago', 'Found &middot; 1 of 14 projects') + '</small></span></div>'
+         + '<p class="mcp-ui-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>bella vista</p>'
+         + '<div class="mcp-ui-results">'
+         + ''.join('<div class="mcp-ui-proj%s"><span class="mcp-ui-thumb" style="background-image:url(\'%s%s.webp\')"></span><span><b>%s</b><small>%s</small></span></div>' % (cls, SHOTS, shot, name, meta)
+                   for cls, shot, name, meta in [(' is-miss', 'sol-pilates', 'Harbor Yoga', 'Edited last week'),
+                                                 (' is-hit', 'sol-bellavista', 'Trattoria Bellavista', SW('Edited 2 days ago', 'Found &middot; 1 of 14 projects')),
+                                                 (' is-miss', 'sol-ember', 'Ember &amp; Oak', 'Edited yesterday')])
+         + '</div>'
          + '<div class="mcp-ui-links"><span>Open editor</span><span>Preview</span><span class="is-live">Live site</span></div></div>',
   'crm': ask('Add a private dining page. Show me the plan first.') + '<div class="mcp-ui">' + head()
          + '<p class="mcp-ui-sub">Bolt&rsquo;s plan</p><ol class="mcp-ui-plan"><li>Private dining page with photos</li><li>Enquiry form for groups</li><li>Link it from the menu</li></ol>'
@@ -281,8 +289,11 @@ FLOATS = {
           + '<span class="mcp-ui-plan-bar"><i class="mcp-ui-used"></i><i class="mcp-ui-task"></i></span>'
           + '<div class="mcp-ui-meter"><span>Left this month</span><b><span data-mcp-count="85,81" data-mcp-fmt="pct">85%</span></b></div></div>',
   'tenant': ask('Read the Bella Vista project first') + '<div class="mcp-ui">' + head()
-            + '<ul class="mcp-ui-read"><li><span>Pages</span><b>12</b></li><li><span>Files</span><b>48</b></li><li><span>Chat with Bolt</span><b>' + SW('96', '142') + ' messages</b></li></ul>'
-            + '<p class="mcp-ui-status">' + SW('Reading&hellip;', 'Got the full picture &check;') + '</p></div>',
+            + '<ul class="mcp-ui-read">'
+            + '<li><span>Pages</span><b><span data-mcp-count="0,12" data-mcp-fmt="int">0</span></b></li>'
+            + '<li><span>Files</span><b><span data-mcp-count="0,48" data-mcp-fmt="int">0</span></b></li>'
+            + '<li><span>Chat with Bolt</span><b><span data-mcp-count="0,142" data-mcp-fmt="msgs">0 messages</span></b></li></ul>'
+            + '<p class="mcp-ui-status">' + SW('<span class="mcp-ui-spin"></span>Reading the project&hellip;', 'Read everything. Ready for your next change.') + '</p></div>',
 }
 FLOATS['parcel'] = (ask('Connect to my Bolt account') + '<div class="mcp-ui">' + head()
     + '<div class="mcp-consent-card mcp-consent-card--chat"><div class="mcp-consent-logos"><span class="mcp-cl"><svg viewBox="%s" fill="#D97757">%s</svg></span><i></i><span class="mcp-bl">%s</span></div>' % (CL_VB, CL, bmark())
@@ -480,17 +491,18 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-ui-proj b { display: block; font-size: 11.5px; } .mcp-ui-proj small { color: #8a90a0; font-size: 10px; }
 .mcp-ui-links { display: flex; gap: 5px; flex-wrap: wrap; }
 .mcp-ui-links span { padding: 4px 8px; border-radius: 999px; background: #eef0f4; color: #3b4150; font-size: 10px; font-weight: 500; transition: background-color .3s ease, color .3s ease; }
-.rx-tile:is(:hover, .is-live) .mcp-ui-links span { background: #e3effe; color: #0b63c0; }
-/* Find any project: the match gets a found-it outline, then the links light up in turn and Live site goes green (Gary) */
-.mcp-ui-proj { box-shadow: 0 0 0 0 rgba(20,136,252,0); transition: box-shadow .35s ease, background-color .35s ease; }
-.rx-tile:is(:hover, .is-live) .mcp-ui-proj { box-shadow: 0 0 0 1.5px #1488FC; background: #f5f9ff; }
-.mcp-ui-links span.is-live { display: inline-flex; align-items: center; gap: 5px; }
-.mcp-ui-links span.is-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #b7bfcc; transition: background-color .3s ease .5s; }
-.rx-tile:is(:hover, .is-live) .mcp-ui-links span.is-live { background: #dff6ee; color: #0b7a5c; }
-.rx-tile:is(:hover, .is-live) .mcp-ui-links span.is-live::before { background: #2dbf8c; }
-.rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(1) { transition-delay: .25s; }
-.rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(2) { transition-delay: .4s; }
-.rx-tile:is(:hover, .is-live) .mcp-ui-links span:nth-child(3) { transition-delay: .55s; }
+.mcp-ui-search { display: flex; align-items: center; gap: 6px; margin: 0; padding: 5px 8px; border-radius: 7px; background: #eef0f4; color: #3b4150; font-size: 11px; }
+.mcp-ui-search svg { width: 11px; height: 11px; color: #8a90a0; }
+.mcp-ui-results { display: flex; flex-direction: column; }
+.mcp-ui-results .mcp-ui-proj { background: none; padding: 5px 6px; margin-top: 2px; max-height: 44px; overflow: hidden; box-shadow: 0 0 0 0 rgba(20,136,252,0); transition: max-height .45s cubic-bezier(0.22,1,0.36,1), opacity .3s ease, margin .45s ease, padding .45s ease, box-shadow .35s ease .25s, background-color .35s ease .25s; }
+.mcp-ui-results .mcp-ui-thumb { width: 34px; height: 24px; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-results .is-miss { max-height: 0; opacity: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-results .is-hit { box-shadow: 0 0 0 1.5px #1488FC; background: #f5f9ff; }
+.mcp-ui-links { max-height: 0; opacity: 0; transform: translateY(-4px); overflow: hidden; transition: max-height .4s ease .35s, opacity .35s ease .35s, transform .4s cubic-bezier(0.22,1,0.36,1) .35s; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-links { max-height: 30px; opacity: 1; transform: none; }
+.mcp-ui-links span { background: #e3effe; color: #0b63c0; }
+.mcp-ui-links span.is-live { display: inline-flex; align-items: center; gap: 5px; background: #dff6ee; color: #0b7a5c; }
+.mcp-ui-links span.is-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #2dbf8c; }
 .mcp-ui-plan { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; color: #3b4150; }
 .mcp-ui-btns { display: flex; align-items: center; gap: 9px; }
 .mcp-ui-btn { display: inline-flex; justify-content: center; padding: 6px 10px; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 10.5px; transition: background-color .3s ease .15s; }
@@ -544,7 +556,13 @@ out = out.replace('</head>', STYLE + '</head>', 1)
 SCRIPT = """<script id="mcp-page-js">
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function fmt(el, v) { return el.dataset.mcpFmt === 'pct' ? Math.round(v) + '%' : Math.round(v).toLocaleString('en-US') + ' tokens'; }
+  function fmt(el, v) {
+    var f = el.dataset.mcpFmt, n = Math.round(v);
+    if (f === 'pct') return n + '%';
+    if (f === 'int') return String(n);
+    if (f === 'msgs') return n + ' messages';
+    return n.toLocaleString('en-US') + ' tokens';
+  }
   document.querySelectorAll('.rx-tile').forEach(function (tile) {
     var els = [].slice.call(tile.querySelectorAll('[data-mcp-count]')); if (!els.length) return;
     var t = 0, raf = 0;
