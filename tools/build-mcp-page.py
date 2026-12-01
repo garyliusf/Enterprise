@@ -91,7 +91,6 @@ def tnode(tx, ty, S, i, name, path, color, uid, fs):
             g += '<circle cx="%g" cy="%g" r="%g" class="mcp-more-dot" style="--k:%d"/>' % (tx + k * S * 0.17, ty, S * 0.05, k + 1)
     else:
         vb, inner = logo_inner(path, uid)
-        g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-shadow"/>' % (tx - S / 2 + 2, ty - S / 2 + 8, S - 4, S - 4, S * 0.28)
         g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-tile"/>' % (tx - S / 2, ty - S / 2, S, S, S * 0.28)
         g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-ring"/>' % (tx - S / 2 - 3, ty - S / 2 - 3, S + 6, S + 6, S * 0.28 + 3)
         ic = S * 0.5
@@ -427,14 +426,14 @@ html[data-theme="light"] .mcp-asked .unlock-card.is-current .unlock-icon { color
 .mcp-hero-pills li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #7FDDC1; }
 .mcp-hub { width: 100%; margin-top: clamp(40px, 6vh, 64px); background: radial-gradient(circle at 50% 48.5%, rgba(20,136,252,0.32), rgba(20,136,252,0) 120px) no-repeat; }   /* Bolt's halo, static, outside the SVG */
 .mcp-hub.is-off * { animation-play-state: paused !important; }
-.mcp-hub-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mcp-hub-svg { display: block; width: 100%; height: auto; overflow: visible; will-change: transform; transform: translateZ(0); contain: layout paint style; }   /* its own layer: the lights repaint the hub only, never the page under the sticky nav (Gary's 4.38 recording) */
+.mcp-hub { contain: layout style; }
 .mcp-hub-svg--narrow { display: none; }
 @media (max-width: 640px) { .mcp-hub-svg--wide { display: none; } .mcp-hub-svg--narrow { display: block; max-width: 360px; margin: 0 auto; } }
 .mcp-line { fill: none; stroke: rgba(110,150,220,0.5); stroke-width: 1.5; }
 .mcp-pulse { fill: none; stroke: #7cbfff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 10 200; stroke-dashoffset: 0; opacity: 0; animation: mcp-pulse var(--dur, 3.4s) cubic-bezier(0.45,0,0.55,1) infinite; animation-delay: var(--del, 1.4s); }
 @keyframes mcp-pulse { 0% { stroke-dashoffset: 0; opacity: 0; } 6% { opacity: 1; } 40% { stroke-dashoffset: -90; opacity: 1; } 46%, 54% { stroke-dashoffset: -90; opacity: 0; } 60% { opacity: 1; } 94% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 .mcp-pulse--glow { stroke: rgba(124,191,255,0.35); stroke-width: 7; }
-.mcp-node-shadow { fill: rgba(5,10,30,0.28); }
 .mcp-node-ring { fill: none; stroke: #7cbfff; stroke-width: 1.5; opacity: 0; animation: mcp-tile-ping var(--dur, 3.4s) ease-out infinite; animation-delay: var(--del, 1.4s); }
 @keyframes mcp-tile-ping { 0%, 92% { opacity: 0; } 97% { opacity: 1; } 100% { opacity: 0; } }
 .mcp-term { fill: #1f2229; stroke: #fff; stroke-width: 1.5; }
@@ -443,6 +442,11 @@ html[data-theme="light"] .mcp-asked .unlock-card.is-current .unlock-icon { color
 .mcp-node-box { fill: #0e1430; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
 .mcp-node-dot { fill: #fff; stroke: rgba(124,160,230,0.5); stroke-width: 1; filter: drop-shadow(0 6px 14px rgba(10,20,50,0.35)); }
 .mcp-line--more { stroke-dasharray: 2 6; stroke-linecap: round; }
+/* light mode: the hero runs blue to white, so the lines need ink, not light (Gary) */
+html[data-theme="light"] .mcp-line { stroke: rgba(14,40,100,0.42); stroke-width: 1.6; }
+html[data-theme="light"] .mcp-pulse { stroke: #1488FC; }
+html[data-theme="light"] .mcp-pulse--glow { stroke: rgba(20,136,252,0.28); }
+html[data-theme="light"] .mcp-node-ring { stroke: #1488FC; }
 .mcp-node-tile--more { fill: rgba(124,160,230,0.08); stroke: rgba(124,160,230,0.6); stroke-dasharray: 4 4; filter: none; }
 .mcp-more-dot { fill: rgba(124,160,230,0.9); stroke: none; transform-box: fill-box; transform-origin: center; animation: mcp-more-dot 1.6s ease-in-out infinite; animation-delay: calc(var(--k) * 0.16s); }
 /* typing-style wave: each dot lifts and brightens in turn, then the three rest together (Gary) */
