@@ -262,7 +262,7 @@ bento = re.sub(r'(</div>\s*)</a>(\s*(?:<div class="rx-tile|\s*</div>))', r'\1</d
 assert 'rx-more' not in bento and '<a class="rx-tile' not in bento and bento.count('<div class="rx-tile') == 6
 # every tile's floating card is a moment in the assistant chat for that feature, not a Bolt-app screen (Gary)
 CL_VB, CL = logo_inner('marketing/images/mcp/claude.svg', 'ui')
-def ask(t): return '<p class="mcp-ui-ask">%s</p>' % t
+def ask(t): return ''   # no message bubbles on the tiles: too busy (Gary) — each card is Claude's answer
 def head(): return '<p class="mcp-ui-who"><span><svg viewBox="%s" fill="#D97757">%s</svg></span>Claude <em>with</em>%s</p>' % (CL_VB, CL, B_CHIP)
 SW = lambda a, b: '<span class="rx-sw"><i>%s</i><i>%s</i></span>' % (a, b)
 FLOATS = {
@@ -338,7 +338,11 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-asked .unlocks-header { margin: 0; }
 .mcp-asked-cards { display: flex !important; flex-direction: column; gap: 20px; }
 .mcp-asked .unlock-card { transition: border-color .35s ease, background-color .35s ease; }
-.mcp-asked .unlock-card.is-current { border-color: rgba(20,136,252,0.45); }
+.mcp-asked .unlock-card.is-current { border-color: #1488FC !important; background: linear-gradient(180deg, rgba(20,136,252,0.10), rgba(20,136,252,0.03)) !important; box-shadow: inset 0 0 0 1px rgba(20,136,252,0.35); }
+.mcp-asked .unlock-card.is-current .unlock-title { color: #4DA6FF; }
+html[data-theme="light"] .mcp-asked .unlock-card.is-current .unlock-title { color: #0b63c0; }
+.mcp-asked .unlock-card.is-current .unlock-icon { border-color: rgba(20,136,252,0.5); color: #4DA6FF; }
+html[data-theme="light"] .mcp-asked .unlock-card.is-current .unlock-icon { color: #1488FC; }
 @media (min-width: 1025px) { .mcp-asked .unlock-card { cursor: pointer; } .mcp-asked .unlock-card:focus-visible { outline: 2px solid #1488FC; outline-offset: 2px; } }
 .mcp-window { position: sticky; top: max(calc(69px + 24px), calc(50vh - 190px)); border-radius: 12px; overflow: hidden; background: #0e0f12; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 30px 60px -28px rgba(10,20,40,0.55); color: #fff; }
 .mcp-window-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.07); background: #15161a; }
