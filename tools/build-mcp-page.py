@@ -81,6 +81,7 @@ def node(x, y, w, h, i, name, path, color, uid, fs):
     g += '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"%s>%s</svg>' % (x + 7 + pad, y + 7 + pad, ic - 2 * pad, ic - 2 * pad, vb, ' fill="%s"' % color if color else '', inner)
     g += '<text x="%g" y="%g" class="mcp-node-txt" style="font-size:%gpx">%s</text>' % (x + 7 + ic + 10, y + h / 2 + fs * 0.36, fs, name)
     return g + '</g>'
+FLOW = [(3.4, 1.2), (4.3, 2.1), (2.9, 1.6), (3.8, 1.4), (3.1, 2.5), (3.6, 1.9)]   # (loop seconds, first start) per line: out of step on purpose
 def tnode(tx, ty, S, i, name, path, color, uid, fs):
     """an app-icon tile centred on (tx, ty), S across, the name under it"""
     g = '<g class="mcp-node" style="--i:%d">' % i
@@ -109,8 +110,9 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
             d = 'M%g %g C%g %g %g %g %g %g' % (ax, ay, ax, my, ex, my, ex, ey)
         more = t[1] is None
         paths.append('<path d="%s" class="mcp-line%s" pathLength="100" style="--i:%d"/>' % (d, ' mcp-line--more' if more else '', i))
-        if not more: pulses.append('<path d="%s" class="mcp-pulse" pathLength="100" style="--i:%d"/>' % (d, i))
-        groups.append(tnode(tx, ty, S, i, t[0], t[1], t[2], uid + str(i), fs))
+        tm = '--dur:%gs;--del:%gs' % FLOW[i % len(FLOW)]
+        if not more: pulses.append('<path d="%s" class="mcp-pulse" pathLength="100" style="--i:%d;%s"/>' % (d, i, tm))
+        groups.append(tnode(tx, ty, S, i, t[0], t[1], t[2], uid + str(i), fs).replace('style="--i:%d"' % i, 'style="--i:%d;%s"' % (i, tm), 1))
     bolt = ('<g class="mcp-bolt"><rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-bolt-box"/>'
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
             '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="#fff"/></svg></g>') % (
@@ -334,10 +336,10 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-window-bar b { margin-left: auto; font: 500 11px/1 var(--sc-font-sans, sans-serif); color: #2dd4a7; }
 
 .mcp-window-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 22px 22px 24px; min-height: 420px; }
-.mcp-chat { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; visibility: hidden; }
-.mcp-chat.is-on { visibility: visible; }
-.mcp-chat > * { opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .45s cubic-bezier(0.22,1,0.36,1); }
-.mcp-chat.is-on > * { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 0.45s + 0.05s); }
+.mcp-chat { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; visibility: hidden; opacity: 0; transition: opacity .3s ease, visibility 0s linear .3s; }
+.mcp-chat.is-on { visibility: visible; opacity: 1; transition: opacity .3s ease, visibility 0s; }
+.mcp-chat > * { opacity: 0; transform: translateY(14px); filter: blur(4px); transition: opacity .6s ease, transform .8s cubic-bezier(0.16,1,0.3,1), filter .6s ease; }
+.mcp-chat.is-on > * { opacity: 1; transform: none; filter: none; transition-delay: calc(var(--i, 0) * 0.38s + 0.15s); }
 .mcp-msg p { margin: 0; font: 400 14px/1.55 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.86); }
 .mcp-msg--you { align-self: flex-end; max-width: 86%; padding: 12px 14px; border-radius: 14px 14px 4px 14px; background: #1f2229; display: flex; flex-direction: column; gap: 10px; }
 .mcp-attach { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); font: 500 12px/1 var(--sc-font-sans, sans-serif); color: rgba(255,255,255,0.75); }
@@ -376,7 +378,7 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-staff { display: flex; align-items: center; gap: 4px; margin-top: 2px; color: #3b4150; font-size: 11px; }
 .mcp-staff i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #1488FC; color: #fff; font: 600 8.5px/1 var(--sc-font-sans, sans-serif); font-style: normal; }
 .mcp-staff i + i { margin-left: -8px; background: #0d9b7a; margin-right: 6px; box-shadow: 0 0 0 2px #f6f7f9; }
-@media (prefers-reduced-motion: reduce) { .mcp-chat > * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mcp-chat, .mcp-chat > * { transition: none; filter: none; } }
 @media (max-width: 1024px) {
   .mcp-asked-layout { grid-template-columns: 1fr; }
   .mcp-asked-side { gap: 0; }
@@ -399,8 +401,10 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-hub-svg--narrow { display: none; }
 @media (max-width: 640px) { .mcp-hub-svg--wide { display: none; } .mcp-hub-svg--narrow { display: block; max-width: 360px; margin: 0 auto; } }
 .mcp-line { fill: none; stroke: rgba(110,150,220,0.5); stroke-width: 1.5; }
-.mcp-pulse { fill: none; stroke: #7cbfff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 10 100; stroke-dashoffset: 110; opacity: 0;   /* hidden until its first run (it waits for the intro) */ animation: mcp-pulse 3.6s cubic-bezier(0.45,0,0.25,1) infinite; animation-delay: calc(1.9s + var(--i) * 0.6s); filter: drop-shadow(0 0 4px rgba(124,191,255,0.9)); }
-@keyframes mcp-pulse { 0% { stroke-dashoffset: 110; opacity: 0; } 8% { opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 62%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.mcp-pulse { fill: none; stroke: #7cbfff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 10 200; stroke-dashoffset: 0; opacity: 0; animation: mcp-pulse var(--dur, 3.4s) cubic-bezier(0.45,0,0.55,1) infinite; animation-delay: var(--del, 1.4s); filter: drop-shadow(0 0 4px rgba(124,191,255,0.9)); }
+@keyframes mcp-pulse { 0% { stroke-dashoffset: 0; opacity: 0; } 6% { opacity: 1; } 40% { stroke-dashoffset: -90; opacity: 1; } 46%, 54% { stroke-dashoffset: -90; opacity: 0; } 60% { opacity: 1; } 94% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.mcp-node:not(:has(.mcp-node-tile--more)) .mcp-node-tile { animation: mcp-tile-ping var(--dur, 3.4s) ease-out infinite; animation-delay: var(--del, 1.4s); }
+@keyframes mcp-tile-ping { 0%, 92% { stroke: rgba(124,160,230,0.45); } 97% { stroke: rgba(124,191,255,1); } 100% { stroke: rgba(124,160,230,0.45); } }
 .mcp-node-tile { fill: #fff; stroke: rgba(124,160,230,0.45); stroke-width: 1; filter: drop-shadow(0 10px 22px rgba(5,10,30,0.45)); }
 .mcp-node-box { fill: #0e1430; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
 .mcp-node-dot { fill: #fff; stroke: rgba(124,160,230,0.5); stroke-width: 1; filter: drop-shadow(0 6px 14px rgba(10,20,50,0.35)); }
@@ -425,8 +429,8 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-node { transform-box: fill-box; transform-origin: center; animation: mcp-node-in .6s cubic-bezier(0.34,1.56,0.64,1) both; animation-delay: calc(1.05s + var(--i) * 0.1s); }
 @keyframes mcp-node-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
 .mcp-bolt-box { fill: #0b1020; stroke: rgba(124,191,255,0.55); stroke-width: 1.5; filter: drop-shadow(0 12px 30px rgba(20,136,252,0.45)); }
-.mcp-bolt-ring { fill: none; stroke: rgba(124,191,255,0.35); stroke-width: 1; animation: mcp-ring 3.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes mcp-ring { 0%, 50% { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+.mcp-bolt-ring { fill: none; stroke: rgba(124,191,255,0.4); stroke-width: 1.2; opacity: 0; animation: mcp-ring 2.6s ease-out infinite; animation-delay: 1.4s; transform-box: fill-box; transform-origin: center; }   /* its own slow breath: the lines arrive out of step */
+@keyframes mcp-ring { 0% { opacity: 0; transform: scale(0.9); } 25% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1.32); } }
 @media (prefers-reduced-motion: reduce) { .mcp-pulse, .mcp-bolt-ring { animation: none; opacity: 0; } .mcp-node, .mcp-bolt, .mcp-line, .mcp-line--more { animation: none; opacity: 1; stroke-dashoffset: 0; } }
 /* tile cards = assistant-chat moments: a message from you, then Claude's answer with what Bolt did */
 .rx-tile .rx-float.mcp-float { width: 268px !important; height: auto !important; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 16px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 30px 60px -22px rgba(0,0,0,0.75); color: #111318; font: 400 11.5px/1.4 var(--sc-font-sans, sans-serif); }
