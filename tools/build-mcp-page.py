@@ -221,25 +221,25 @@ cut('<div class="why-who-transition" aria-hidden="true">', '</div>')
 # ── the six tiles = what it unlocks ──
 def t(d): return d
 TILES = [   # one business throughout (Trattoria Bellavista, the site in the shots); plain outcomes, no code (Gary)
-  dict(kind='web', href='', title='Find any project', desc='Look up any project by name. One call returns its editor link, its preview and its live site.',
+  dict(kind='web', href='', title='Find any project', desc='Look up any project by name.',
        photo=('agencies-middle', '50% 25%'), domain='trattoriabellavista.com', shot='sol-bellavista',
        toast=('#D97757', 'C', 'Found it &middot; Trattoria Bellavista', 'Live site, preview and editor')),
-  dict(kind='app', href='', title='Publish on your say-so', desc='Push to preview or straight to production. Publishing is a separate step with an explicit target every time.',
+  dict(kind='app', href='', title='Publish on your say-so', desc='Push to preview or production, your call.',
        photo=('smb-laptop-smile', '0% 0%'), notif=('Claude', 'Publish Bella Vista&rsquo;s new menu?'), bg=('sol-bellavista', '50% 3%'),
        price='New menu', name='Trattoria Bellavista', loc='Checked on the preview', cta=('Publish', 'Live &check;')),
-  dict(kind='crm', href='', title='Ask for a change', desc='Send Bolt&rsquo;s agent a prompt, the same way you would in the app. Want to see the plan first? Ask for it.',
+  dict(kind='crm', href='', title='Ask for a change', desc='Send Bolt a prompt and see the plan first.',
        photo=('agencies-pod-flip', '30% 30%'), cols=[
          ('Asked', None, [('#D97757', 'HH', 'Holiday hours', 'From Claude &middot; now')]),
          ('Plan ready', '#F59E0B', [('#0d9b7a', 'PD', 'Private dining page', ('Plan ready', 'Approved')), ('#EC4899', 'MP', 'Menu prices', 'Plan ready')], (2, 1)),
          ('Done', '#1488FC', [('#1488FC', 'BB', 'Booking button', 'Updated')], (1, 2))]),
-  dict(kind='calc', href='', title='See the result, know the cost', desc='Each task comes back with Bolt&rsquo;s reply plus the tokens it spent. No surprises on the bill.',
+  dict(kind='calc', href='', title='See the result, know the cost', desc='Every task comes back with the tokens it spent.',
        photo=('smb-standing', '50% 0%'), head='Menu update', big_lbl='What changed', big='2 pages updated',
        r1=('Plan used this month', '12.0,12.8', 'pct', '12.0%', 12), r2=('This change', '0.6,0.8', 'pct', '0.6%', 6), net=('Left this month', '88.0,87.2', 'pct', '88.0%')),
-  dict(kind='list', href='', title='Read the whole project', desc='Your assistant reads every page plus the whole conversation with Bolt, so it starts with the full picture.',
+  dict(kind='list', href='', title='Read the whole project', desc='Your assistant reads every page and chat first.',
        photo=('re-middle', '50% 18%'), head='Trattoria Bellavista', chip='Full picture', rows=[
          ('#1488FC', 'PG', 'Every page', 'Menu, gallery, reservations', ('ok', 'Read')),
          ('#0d9b7a', 'CH', 'Every chat with Bolt', 'Since March &middot; <span class="rx-sw"><i>96</i><i>142</i></span> messages', ('flip', 'Reading', 'Read'))]),
-  dict(kind='map', href='', title='Sign in once', desc='Connect with your Bolt account in the browser, the same sign-in you already use. No API keys to copy around.',
+  dict(kind='map', href='', title='Sign in once', desc='Use your Bolt sign-in. No API keys.',
        photo=('agencies-right', '50% 12%')),
 ]
 tiles = []
@@ -276,39 +276,17 @@ def ask(t): return ''   # no message bubbles on the tiles: too busy (Gary) — e
 def head(): return '<p class="mcp-ui-who"><span><svg viewBox="%s" fill="#D97757">%s</svg></span>Claude <em>with</em>%s</p>' % (CL_VB, CL, B_CHIP)
 SW = lambda a, b: '<span class="rx-sw"><i>%s</i><i>%s</i></span>' % (a, b)
 FLOATS = {
-  # Find any project = a search (Gary: the old hover made no sense): three of your projects under "bella vista";
-  # on hover the two that don't match fold away, the match is marked found and its three links slide in
-  'web': ask('Find my Bella Vista project') + '<div class="mcp-ui">' + head()
-         + '<p class="mcp-ui-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>bella vista</p>'
-         + '<div class="mcp-ui-results">'
-         + ''.join('<div class="mcp-ui-proj%s"><span class="mcp-ui-thumb" style="background-image:url(\'%s%s.webp\')"></span><span><b>%s</b><small>%s</small></span></div>' % (cls, SHOTS, shot, name, meta)
-                   for cls, shot, name, meta in [(' is-miss', 'sol-pilates', 'Harbor Yoga', 'Edited last week'),
-                                                 (' is-hit', 'sol-bellavista', 'Trattoria Bellavista', SW('Edited 2 days ago', 'Found &middot; 1 of 14 projects')),
-                                                 (' is-miss', 'sol-ember', 'Ember &amp; Oak', 'Edited yesterday')])
-         + '</div>'
-         + '<div class="mcp-ui-links"><span>Open editor</span><span>Preview</span><span class="is-live">Live site</span></div></div>',
-  'crm': ask('Add a private dining page. Show me the plan first.') + '<div class="mcp-ui">' + head()
-         + '<p class="mcp-ui-sub">Bolt&rsquo;s plan</p><ol class="mcp-ui-plan"><li>Private dining page with photos</li><li>Enquiry form for groups</li><li>Link it from the menu</li></ol>'
-         + '<div class="mcp-ui-btns"><span class="mcp-ui-btn">' + SW('Approve plan', 'Approved &check;') + '</span><span class="mcp-ui-ghost">Change something</span></div></div>',
-  'app': ask('Publish it') + '<div class="mcp-ui">' + head()
-         + '<p class="mcp-ui-sub">Where should it go?</p><div class="mcp-ui-seg"><span>Preview</span><span class="is-on">Production</span></div>'
-         + '<span class="mcp-ui-btn mcp-ui-btn--full">' + SW('Publish to production', 'Live &check;') + '</span></div>',
-  'calc': ask('Update the menu prices. What will it cost?') + '<div class="mcp-ui">' + head()
-          + '<p class="mcp-ui-done">' + SW('<span class="mcp-ui-spin"></span>Updating the menu&hellip;', '<b>Done</b> &middot; 2 pages changed') + '</p>'
-          + '<div class="mcp-ui-meter"><span>This task</span><b><span data-mcp-count="0,18240" data-mcp-fmt="tokens">0 tokens</span></b></div>'
-          + '<span class="mcp-ui-plan-bar"><i class="mcp-ui-used"></i><i class="mcp-ui-task"></i></span>'
-          + '<div class="mcp-ui-meter"><span>Left this month</span><b><span data-mcp-count="85,81" data-mcp-fmt="pct">85%</span></b></div></div>',
-  'tenant': ask('Read the Bella Vista project first') + '<div class="mcp-ui">' + head()
-            + '<ul class="mcp-ui-read">'
-            + '<li><span>Pages</span><b><span data-mcp-count="0,12" data-mcp-fmt="int">0</span></b></li>'
-            + '<li><span>Files</span><b><span data-mcp-count="0,48" data-mcp-fmt="int">0</span></b></li>'
-            + '<li><span>Chat with Bolt</span><b><span data-mcp-count="0,142" data-mcp-fmt="msgs">0 messages</span></b></li></ul>'
-            + '<p class="mcp-ui-status">' + SW('<span class="mcp-ui-spin"></span>Reading the project&hellip;', 'Read everything. Ready for your next change.') + '</p></div>',
+  # one moment per card, same frame on all six (Gary, 2026-12-01: simplify — no chat header, no lists)
+  'web': '<div class="mcp-ui mcp-ui--one"><div class="mcp-ui-proj is-hit"><span class="mcp-ui-thumb" style="background-image:url(\'%ssol-bellavista.webp\')"></span><span><b>Trattoria Bellavista</b><small>%s</small></span></div></div>' % (SHOTS, SW('Searching&hellip;', 'Found &middot; 1 of 14 projects')),
+  'crm': '<div class="mcp-ui mcp-ui--one mcp-ui--row"><span class="mcp-ui-sub"><b>Bolt&rsquo;s plan</b> &middot; 3 steps</span><span class="mcp-ui-btn">' + SW('Approve', 'Approved &check;') + '</span></div>',
+  'app': '<div class="mcp-ui mcp-ui--one"><div class="mcp-ui-seg mcp-ui-seg--flip"><span>Preview</span><span>Production</span><i></i></div></div>',
+  'calc': '<div class="mcp-ui mcp-ui--one"><div class="mcp-ui-meter"><span>This task</span><b><span data-mcp-count="0,18240" data-mcp-fmt="tokens">0 tokens</span></b></div>'
+          '<span class="mcp-ui-plan-bar"><i class="mcp-ui-used"></i><i class="mcp-ui-task"></i></span></div>',
+  'tenant': '<div class="mcp-ui mcp-ui--one mcp-ui--row"><span class="mcp-ui-sub">Read <b><span data-mcp-count="0,12" data-mcp-fmt="int">0</span> pages</b> &middot; <b><span data-mcp-count="0,48" data-mcp-fmt="int">0</span> files</b></span>'
+            '<span class="mcp-ui-ok">' + SW('<span class="mcp-ui-spin"></span>', '&check;') + '</span></div>',
 }
-FLOATS['parcel'] = (ask('Connect to my Bolt account') + '<div class="mcp-ui">' + head()
-    + '<div class="mcp-consent-card mcp-consent-card--chat"><div class="mcp-consent-logos"><span class="mcp-cl"><svg viewBox="%s" fill="#D97757">%s</svg></span><i></i><span class="mcp-bl">%s</span></div>' % (CL_VB, CL, bmark())
-    + '<b>Allow Claude to use your Bolt account?</b><small>Signed in as maria@bellavista.com</small>'
-    + '<span class="mcp-consent-btn"><span class="rx-sw"><i>Allow</i><i>Connected &check;</i></span></span></div></div>')
+FLOATS['parcel'] = ('<div class="mcp-ui mcp-ui--one mcp-ui--row"><div class="mcp-consent-logos"><span class="mcp-cl"><svg viewBox="%s" fill="#D97757">%s</svg></span><i></i><span class="mcp-bl">%s</span></div>' % (CL_VB, CL, bmark())
+    + '<span class="mcp-ui-btn">' + SW('Allow', 'Connected &check;') + '</span></div>')
 for kind, inner in FLOATS.items():
     bento, n = re.subn(r'(<(?:a|div) class="rx-tile rx-tile--%s"[^>]*>.*?<div class="rx-stage" aria-hidden="true">)<div class="rx-float">.*?</div></div>(\s*<div class="rx-copy">)' % kind,
                        lambda m: m.group(1) + '<div class="rx-float mcp-float">' + inner + '</div></div>' + m.group(2), bento, count=1, flags=re.S)
@@ -552,6 +530,26 @@ html[data-theme="light"] .mcp-bolt-orbit { stroke: rgba(20,100,220,0.5); }
 .mcp-ui-read li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #eef0f4; font-size: 10.5px; color: #5b6170; } .mcp-ui-read b { color: #111318; font-weight: 600; }
 .mcp-ui-status { margin: 0; font-size: 10.5px; font-weight: 600; color: #0b63c0; }
 .rx-tile:is(:hover, .is-live) .mcp-ui-status { color: #0b7a5c; }
+/* one-moment cards (2026-12-01): same width and frame on every tile */
+.rx-tile .rx-float.mcp-float { --s: 1; width: 240px !important; }   /* one size on every tile: the template shrinks the small tiles to 0.8 */
+.mcp-ui--one { gap: 8px; padding: 10px 11px; }
+.mcp-ui--row { flex-direction: row; align-items: center; justify-content: space-between; }
+.mcp-ui--one .mcp-ui-sub { font-size: 11px; color: #3b4150; } .mcp-ui--one .mcp-ui-sub b { color: #111318; font-weight: 600; }
+.mcp-ui--one > .mcp-ui-proj { padding: 0; background: none; box-shadow: none; }
+.mcp-ui--one > .mcp-ui-proj .mcp-ui-thumb { transition: box-shadow .35s ease .2s; }
+.rx-tile:is(:hover, .is-live) .mcp-ui--one > .mcp-ui-proj .mcp-ui-thumb { box-shadow: 0 0 0 1.5px #1488FC; }
+.rx-tile:is(:hover, .is-live) .mcp-ui--one > .mcp-ui-proj small { color: #0b63c0; }
+.mcp-ui-seg--flip { position: relative; }
+.mcp-ui-seg--flip span { position: relative; z-index: 1; transition: color .35s ease; }
+.mcp-ui-seg--flip i { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 5px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.12); transition: transform .45s cubic-bezier(0.22,1,0.36,1), background-color .35s ease .2s; }
+.mcp-ui-seg--flip span:first-of-type { color: #111318; font-weight: 600; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-seg--flip i { transform: translateX(100%); background: #1488FC; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-seg--flip span:first-of-type { color: #5b6170; font-weight: 400; }
+.rx-tile:is(:hover, .is-live) .mcp-ui-seg--flip span:last-of-type { color: #fff; font-weight: 600; }
+.mcp-ui--one .mcp-ui-plan-bar { height: 6px; }
+.mcp-ui-ok { color: #0b7a5c; font-weight: 700; font-size: 12px; }
+.mcp-ui-ok .mcp-ui-spin { margin: 0; }
+.mcp-ui--one .mcp-consent-logos { margin: 0; }
 @media (max-width: 768px) { .rx-tile .rx-float.mcp-float { width: min(268px, calc(100% - 48px)) !important; } }
 /* "Sign in once" tile: an allow-access card in place of the parcel map */
 .rx-map.mcp-consent { display: grid; place-items: center; background: #fff; color: #111318; }
