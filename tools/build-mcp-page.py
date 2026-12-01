@@ -325,8 +325,10 @@ sub1(r'(<section class="hm-closing"> <p class="footer-eyebrow eyebrow-scramble">
      lambda m: m.group(1) + 'Want in?' + m.group(2) + 'Save your seat' + m.group(3) + 'Works with Claude, ChatGPT, Grok Build, Codex and more. Send the email on your Bolt account and we’ll save you a seat in the beta.' + m.group(4) + strip + ' ' + m.group(5) + '<li>Private beta</li><li>No API keys required</li>' + m.group(6))
 
 STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access strip sits where the closing band's prompt box was */
-.hm-closing-strip { width: min(640px, 100%); margin: 32px auto 0; }
-.hm-closing-strip .hero-form-row { display: flex; }
+.hm-closing-strip { width: min(820px, 100%); margin: 32px auto 0; }
+@media (min-width: 769px) { .hm-closing-strip { flex-wrap: nowrap !important; } .hm-closing-strip .card-strip-text { flex: none; } }
+.hm-closing-strip .hero-form-row { display: flex; flex: 1 1 0; max-width: none; }
+@media (min-width: 769px) { .hm-closing-strip .hero-form-row .hero-email-input { min-width: 300px; } }   /* a roomier email field (Gary) */
 .hm-closing-strip .hero-email-input { flex: 1 1 auto; min-width: 0; background: #fff !important; color: #111318 !important; border: 1px solid #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* a solid, obvious field on the blue band (Gary) */
 .hm-closing-strip .hero-email-input::placeholder { color: #6b7280 !important; opacity: 1; }
 .hm-closing-strip .hero-email-input:focus { outline: none; border-color: #1488FC !important; box-shadow: 0 0 0 3px rgba(20,136,252,0.35); }
