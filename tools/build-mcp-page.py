@@ -561,6 +561,18 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 </style>
 '''
 out = out.replace('</head>', STYLE + '</head>', 1)
+# review-only debugging switch (Gary's nav flashes): ?off=hub,chat,tiles,canvas turns suspects off one by one
+DEBUG = """<script id="mcp-debug-off">(function(){var o=(new URLSearchParams(location.search).get('off')||'').split(',');o.forEach(function(k){if(k)document.documentElement.classList.add('mcp-off-'+k.trim());});})();</script>
+<style id="mcp-debug-off-css">
+html.mcp-off-hub .mcp-hub { display: none !important; }
+html.mcp-off-chat .mcp-window { display: none !important; }
+html.mcp-off-tiles .rx-tile *, html.mcp-off-tiles .rx-tile { transition: none !important; animation: none !important; }
+html.mcp-off-tiles .rx-bento { pointer-events: none; }
+html.mcp-off-canvas canvas { display: none !important; }
+html.mcp-off-canvas .hm-closing-video { display: none !important; }
+</style>
+"""
+out = out.replace('</head>', DEBUG + '</head>', 1)
 SCRIPT = """<script id="mcp-page-js">
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
