@@ -235,7 +235,7 @@ TILES = [   # one business throughout (Trattoria Bellavista, the site in the sho
        photo=('smb-standing', '50% 0%'), head='Menu update', big_lbl='What changed', big='2 pages updated',
        r1=('Plan used this month', '12.0,12.8', 'pct', '12.0%', 12), r2=('This change', '0.6,0.8', 'pct', '0.6%', 6), net=('Left this month', '88.0,87.2', 'pct', '88.0%')),
   dict(kind='list', href='', title='Read the whole project', desc='Your assistant reads every page and chat first.',
-       photo=('re-middle', '50% 18%'), head='Trattoria Bellavista', chip='Full picture', rows=[
+       photo=('collage-desk', '50% 30%'), head='Trattoria Bellavista', chip='Full picture', rows=[
          ('#1488FC', 'PG', 'Every page', 'Menu, gallery, reservations', ('ok', 'Read')),
          ('#0d9b7a', 'CH', 'Every chat with Bolt', 'Since March &middot; <span class="rx-sw"><i>96</i><i>142</i></span> messages', ('flip', 'Reading', 'Read'))]),
   dict(kind='map', href='', title='Sign in once', desc='Use your Bolt sign-in. No API keys.',
@@ -546,13 +546,16 @@ html[data-theme="light"] .mcp-bolt-orbit { stroke: rgba(20,100,220,0.5); }
 .mcp-ui-ok .mcp-ui-spin { margin: 0; }
 .mcp-ui--one .mcp-consent-logos { margin: 0; }
 /* title on top, card pinned to the bottom-left of every tile, so the six line up whatever the title wraps to (Gary, 2026-12-01) */
-.rx-bento .rx-tile .rx-copy { order: -1; }
+.rx-bento :is(.rx-tile--web, .rx-tile--crm) .rx-desc { max-width: none; }
+html:not(.mcp-tiles-bottom) .rx-bento .rx-tile .rx-copy { order: -1; }
 .rx-bento .rx-tile .rx-stage { position: static; }
 .rx-bento .rx-tile .rx-float.mcp-float { top: auto; right: auto; left: 24px; bottom: 24px; transform-origin: 0 100%; }
+html.mcp-tiles-bottom .rx-bento .rx-tile .rx-float.mcp-float { bottom: 150px; }
+html.mcp-tiles-bottom .rx-bento .rx-tile { background: #111; }
 /* the small tiles' photos frame heads at the very top: start them below the title, the tile's dark ground fades into them */
-.rx-bento :is(.rx-tile--app, .rx-tile--calc, .rx-tile--tenant, .rx-tile--parcel) .rx-photo { top: 96px; height: calc(100% - 96px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px); mask-image: linear-gradient(to bottom, transparent 0, #000 64px); }
+html:not(.mcp-tiles-bottom) .rx-bento :is(.rx-tile--app, .rx-tile--calc, .rx-tile--tenant, .rx-tile--parcel) .rx-photo { top: 96px; height: calc(100% - 96px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px); mask-image: linear-gradient(to bottom, transparent 0, #000 64px); }
 .rx-bento .rx-tile { background: #0b0d12; }
-.rx-bento .rx-tile .rx-scrim { background: linear-gradient(to bottom, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.45) 30%, rgba(5,8,16,0) 55%), linear-gradient(to top, rgba(5,8,16,0.35), rgba(5,8,16,0) 30%); }
+html:not(.mcp-tiles-bottom) .rx-bento .rx-tile .rx-scrim { background: linear-gradient(to bottom, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.45) 30%, rgba(5,8,16,0) 55%), linear-gradient(to top, rgba(5,8,16,0.35), rgba(5,8,16,0) 30%); }
 @media (max-width: 768px) { .rx-tile .rx-float.mcp-float { width: min(268px, calc(100% - 48px)) !important; } }
 /* "Sign in once" tile: an allow-access card in place of the parcel map */
 .rx-map.mcp-consent { display: grid; place-items: center; background: #fff; color: #111318; }
@@ -586,7 +589,7 @@ html[data-theme="light"] .mcp-bolt-orbit { stroke: rgba(20,100,220,0.5); }
 '''
 out = out.replace('</head>', STYLE + '</head>', 1)
 # review-only debugging switch (Gary's nav flashes): ?off=hub,chat,tiles,canvas turns suspects off one by one
-DEBUG = """<script id="mcp-debug-off">(function(){var o=(new URLSearchParams(location.search).get('off')||'').split(',');o.forEach(function(k){if(k)document.documentElement.classList.add('mcp-off-'+k.trim());});})();</script>
+DEBUG = """<script id="mcp-debug-off">(function(){var o=(new URLSearchParams(location.search).get('off')||'').split(',');o.forEach(function(k){if(k)document.documentElement.classList.add('mcp-off-'+k.trim());});if(new URLSearchParams(location.search).get('tiles')==='bottom')document.documentElement.classList.add('mcp-tiles-bottom');})();</script>
 <style id="mcp-debug-off-css">
 html.mcp-off-hub .mcp-hub { display: none !important; }
 html.mcp-off-chat .mcp-window { display: none !important; }
