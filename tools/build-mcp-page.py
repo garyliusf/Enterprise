@@ -211,10 +211,10 @@ TILES = [   # one business throughout (Trattoria Bellavista, the site in the sho
        photo=('agencies-middle', '50% 25%'), domain='trattoriabellavista.com', shot='sol-bellavista',
        toast=('#D97757', 'C', 'Found it &middot; Trattoria Bellavista', 'Live site, preview and editor')),
   dict(kind='app', href='', title='Publish on your say-so', desc='Push to preview or straight to production. Publishing is a separate step with an explicit target every time.',
-       photo=('founder-agency', '50% 20%'), notif=('Claude', 'Publish Bella Vista&rsquo;s new menu?'), bg=('sol-bellavista', '50% 3%'),
+       photo=('smb-laptop-smile', '0% 0%'), notif=('Claude', 'Publish Bella Vista&rsquo;s new menu?'), bg=('sol-bellavista', '50% 3%'),
        price='New menu', name='Trattoria Bellavista', loc='Checked on the preview', cta=('Publish', 'Live &check;')),
   dict(kind='crm', href='', title='Ask for a change', desc='Send Bolt&rsquo;s agent a prompt, the same way you would in the app. Want to see the plan first? Ask for it.',
-       photo=('smb-middle', '50% 20%'), cols=[
+       photo=('agencies-pod-flip', '30% 30%'), cols=[
          ('Asked', None, [('#D97757', 'HH', 'Holiday hours', 'From Claude &middot; now')]),
          ('Plan ready', '#F59E0B', [('#0d9b7a', 'PD', 'Private dining page', ('Plan ready', 'Approved')), ('#EC4899', 'MP', 'Menu prices', 'Plan ready')], (2, 1)),
          ('Done', '#1488FC', [('#1488FC', 'BB', 'Booking button', 'Updated')], (1, 2))]),
@@ -507,11 +507,11 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-consent-btn { margin-top: 5px; padding: 5px 14px; border-radius: 6px; background: #1488FC; color: #fff; font-weight: 600; font-size: 10px; transition: background-color .3s ease .2s; }
 .rx-tile--parcel:is(:hover, .is-live) .mcp-consent-btn { background: #0d9b7a; }
 /* Bolt as the single b logomark wherever it sits beside Claude */
-.mcp-b { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: #1488FC; flex: none; vertical-align: middle; }
+.mcp-b { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: #0b1020; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); flex: none; vertical-align: middle; }
 .mcp-b svg { width: 9px; height: 9px; }
 .mcp-who, .mcp-ui-who { gap: 5px !important; }
 .mcp-who .mcp-b, .mcp-ui-who .mcp-b { margin-left: 1px; }
-.mcp-ui-who span.mcp-b { background: #1488FC; width: 16px; height: 16px; border-radius: 4px; }
+.mcp-ui-who span.mcp-b { background: #0b1020; width: 16px; height: 16px; border-radius: 4px; }
 .mcp-ui-who span.mcp-b svg { width: 9px; height: 9px; }
 .mcp-window-bar b { display: inline-flex; align-items: center; gap: 6px; line-height: 14px; }   /* the b chip is the status mark: no extra dot */
 .mcp-window-bar b .mcp-b { width: 14px; height: 14px; } .mcp-window-bar b .mcp-b svg { width: 8px; height: 8px; }
