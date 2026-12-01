@@ -341,12 +341,7 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-asked .unlocks-header { margin: 0; }
 .mcp-asked-cards { display: flex !important; flex-direction: column; gap: 20px; }
 .mcp-asked .unlock-card { transition: border-color .35s ease, background-color .35s ease, box-shadow .35s ease; }
-.mcp-asked .unlock-card.is-current { border-color: #1488FC !important; background: linear-gradient(180deg, rgba(20,136,252,0.10), rgba(20,136,252,0.03)) !important; box-shadow: inset 0 0 0 1.5px #1488FC !important; }   /* the card's own edge goes blue (it has no border to recolour) */
-.mcp-asked .unlock-card.is-current .unlock-title { color: #4DA6FF; }
-.mcp-asked .unlock-card.is-current .unlock-num { color: #1488FC; }
-html[data-theme="light"] .mcp-asked .unlock-card.is-current .unlock-title { color: #0b63c0; }
-.mcp-asked .unlock-card.is-current .unlock-icon { border-color: rgba(20,136,252,0.5); color: #4DA6FF; }
-html[data-theme="light"] .mcp-asked .unlock-card.is-current .unlock-icon { color: #1488FC; }
+.mcp-asked .unlock-card.is-current { box-shadow: inset 0 0 0 1.5px #1488FC !important; }   /* the edge only: the inside stays as it was (Gary) */
 @media (min-width: 1025px) { .mcp-asked .unlock-card { cursor: pointer; } .mcp-asked .unlock-card:focus { outline: none; } .mcp-asked .unlock-card:focus-visible { box-shadow: inset 0 0 0 1.5px #1488FC !important; }   /* one ring, on the card's edge — an outer outline read as a second border (Gary) */ }
 .mcp-window { position: sticky; top: max(calc(69px + 24px), calc(50vh - 190px)); border-radius: 12px; overflow: hidden; background: #0e0f12; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 30px 60px -28px rgba(10,20,40,0.55); color: #fff; }
 .mcp-window-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.07); background: #15161a; }
