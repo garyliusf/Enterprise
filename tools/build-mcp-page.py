@@ -219,7 +219,7 @@ TILES = [   # one business throughout (Trattoria Bellavista, the site in the sho
          ('Plan ready', '#F59E0B', [('#0d9b7a', 'PD', 'Private dining page', ('Plan ready', 'Approved')), ('#EC4899', 'MP', 'Menu prices', 'Plan ready')], (2, 1)),
          ('Done', '#1488FC', [('#1488FC', 'BB', 'Booking button', 'Updated')], (1, 2))]),
   dict(kind='calc', href='', title='See the result, know the cost', desc='Each task comes back with Bolt&rsquo;s reply plus the tokens it spent. No surprises on the bill.',
-       photo=('collage-laptop', '50% 30%'), head='Menu update', big_lbl='What changed', big='2 pages updated',
+       photo=('smb-standing', '50% 0%'), head='Menu update', big_lbl='What changed', big='2 pages updated',
        r1=('Plan used this month', '12.0,12.8', 'pct', '12.0%', 12), r2=('This change', '0.6,0.8', 'pct', '0.6%', 6), net=('Left this month', '88.0,87.2', 'pct', '88.0%')),
   dict(kind='list', href='', title='Read the whole project', desc='Your assistant reads every page plus the whole conversation with Bolt, so it starts with the full picture.',
        photo=('re-middle', '50% 18%'), head='Trattoria Bellavista', chip='Full picture', rows=[
@@ -271,7 +271,7 @@ FLOATS = {
   'app': ask('Publish it') + '<div class="mcp-ui">' + head()
          + '<p class="mcp-ui-sub">Where should it go?</p><div class="mcp-ui-seg"><span>Preview</span><span class="is-on">Production</span></div>'
          + '<span class="mcp-ui-btn mcp-ui-btn--full">' + SW('Publish to production', 'Live &check;') + '</span></div>',
-  'calc': '<div class="mcp-ui">' + head()
+  'calc': ask('Update the menu prices. What will it cost?') + '<div class="mcp-ui">' + head()
           + '<p class="mcp-ui-done">' + SW('<span class="mcp-ui-spin"></span>Updating the menu&hellip;', '<b>Done</b> &middot; 2 pages changed') + '</p>'
           + '<div class="mcp-ui-meter"><span>This task</span><b><span data-mcp-count="0,18240" data-mcp-fmt="tokens">0 tokens</span></b></div>'
           + '<span class="mcp-ui-plan-bar"><i class="mcp-ui-used"></i><i class="mcp-ui-task"></i></span>'
@@ -280,6 +280,10 @@ FLOATS = {
             + '<ul class="mcp-ui-read"><li><span>Pages</span><b>12</b></li><li><span>Files</span><b>48</b></li><li><span>Chat with Bolt</span><b>' + SW('96', '142') + ' messages</b></li></ul>'
             + '<p class="mcp-ui-status">' + SW('Reading&hellip;', 'Got the full picture &check;') + '</p></div>',
 }
+FLOATS['parcel'] = (ask('Connect to my Bolt account') + '<div class="mcp-ui">' + head()
+    + '<div class="mcp-consent-card mcp-consent-card--chat"><div class="mcp-consent-logos"><span class="mcp-cl"><svg viewBox="%s" fill="#D97757">%s</svg></span><i></i><span class="mcp-bl">%s</span></div>' % (CL_VB, CL, bmark())
+    + '<b>Allow Claude to use your Bolt account?</b><small>Signed in as maria@bellavista.com</small>'
+    + '<span class="mcp-consent-btn"><span class="rx-sw"><i>Allow</i><i>Connected &check;</i></span></span></div></div>')
 for kind, inner in FLOATS.items():
     bento, n = re.subn(r'(<(?:a|div) class="rx-tile rx-tile--%s"[^>]*>.*?<div class="rx-stage" aria-hidden="true">)<div class="rx-float">.*?</div></div>(\s*<div class="rx-copy">)' % kind,
                        lambda m: m.group(1) + '<div class="rx-float mcp-float">' + inner + '</div></div>' + m.group(2), bento, count=1, flags=re.S)
@@ -448,6 +452,9 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 .mcp-ui-task { width: 0; background: #F59E0B; transition: width .9s cubic-bezier(0.22,1,0.36,1) .15s; }
 .rx-tile:is(:hover, .is-live) .mcp-ui-task { width: 4%; }
 .mcp-ui-meter b [data-mcp-count] { font-variant-numeric: tabular-nums; }
+.mcp-consent-card--chat { padding: 4px 0 2px; font-size: 10.5px; }
+.mcp-consent-card--chat b { font-size: 11.5px; } .mcp-consent-card--chat small { font-size: 10px; }
+.rx-tile--parcel .rx-float.mcp-float { height: auto !important; overflow: visible; }
 /* tile cards = assistant-chat moments: a message from you, then Claude's answer with what Bolt did */
 .rx-tile .rx-float.mcp-float { width: 268px !important; height: auto !important; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 16px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 30px 60px -22px rgba(0,0,0,0.75); color: #111318; font: 400 11.5px/1.4 var(--sc-font-sans, sans-serif); }
 .rx-tile--app .rx-float.mcp-float { transform: scale(var(--s, 1)); }
