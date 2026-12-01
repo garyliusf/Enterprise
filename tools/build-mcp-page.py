@@ -35,7 +35,7 @@ def cut(start, end):
 
 # ── head ──
 TITLE = 'Bolt MCP: Bolt, inside the assistant you already use'
-DESC = 'Bolt MCP connects to Claude, ChatGPT, Cursor, Codex and more, so you can ask for changes right in the chat. Bolt applies them, shows you what it did, and publishes when you’re ready.'
+DESC = 'Bolt MCP connects to Claude, ChatGPT, Grok Build, Codex and more, so you can ask for changes right in the chat. Bolt applies them, shows you what it did, and publishes when you’re ready.'
 sub1(r'<title>.*?</title>', '<title>%s — staging</title>' % E(TITLE))
 out = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*', lambda m: m.group(1) + E(DESC), out)
 out = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + E(TITLE), out)
@@ -62,7 +62,7 @@ def bmark(fill='#fff'):
     return '<svg viewBox="%s" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="%s"/></svg>' % (B_VB, B_PATH, fill)
 B_CHIP = '<span class="mcp-b" title="Bolt">' + bmark() + '</span>'
 TOOLS = [('Claude', 'marketing/images/mcp/claude.svg', '#D97757'), ('ChatGPT', 'marketing/images/mcp/openai.svg', '#111'),
-         ('Gemini', 'marketing/images/mcp/gemini.svg', None), ('Cursor', 'marketing/images/mcp/cursor.svg', None),
+         ('Claude Code', 'marketing/images/mcp/claude.svg', '#D97757'), ('Grok Build', 'marketing/images/mcp/grok.svg', '#111'),
          ('Codex', 'marketing/images/mcp/openai.svg', '#111'), ('and more', None, None)]
 def node(x, y, w, h, i, name, path, color, uid, fs):
     r = h / 2
@@ -96,6 +96,10 @@ def tnode(tx, ty, S, i, name, path, color, uid, fs):
         g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-ring"/>' % (tx - S / 2 - 3, ty - S / 2 - 3, S + 6, S + 6, S * 0.28 + 3)
         ic = S * 0.5
         g += '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"%s>%s</svg>' % (tx - ic / 2, ty - ic / 2, ic, ic, vb, ' fill="%s"' % color if color else '', inner)
+        if name == 'Claude Code':
+            bw_, bh_ = S * 0.42, S * 0.3
+            g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-term"/><text x="%g" y="%g" class="mcp-term-txt" text-anchor="middle" style="font-size:%gpx">&gt;_</text>' % (
+                tx + S / 2 - bw_ * 0.75, ty + S / 2 - bh_ * 0.75, bw_, bh_, bh_ * 0.3, tx + S / 2 - bw_ * 0.25, ty + S / 2 - bh_ * 0.75 + bh_ * 0.72, bh_ * 0.62)
     g += '<text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--under%s" text-anchor="middle" style="font-size:%gpx">%s</text>' % (tx, ty + S / 2 + fs + 8, ' mcp-node-txt--more' if path is None else '', fs, name)
     return g + '</g>'
 def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
@@ -119,7 +123,7 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
             '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="#fff"/></svg></g>') % (
         cx - bw / 2, cy - bh / 2, bw, bh, bw / 2, cx, cy, bw * 0.62, cx - bw * 0.26, cy - bw * 0.26, bw * 0.52, bw * 0.52, B_VB, B_PATH)
-    return ('<svg class="mcp-hub-svg %s" viewBox="0 0 %d %d" role="img" aria-label="Bolt MCP connects Bolt to Claude, ChatGPT, Gemini, Cursor, Codex and more">' % (cls, W, H)
+    return ('<svg class="mcp-hub-svg %s" viewBox="0 0 %d %d" role="img" aria-label="Bolt MCP connects Bolt to Claude, ChatGPT, Claude Code, Grok Build, Codex and more">' % (cls, W, H)
             + ''.join(paths) + ''.join(pulses) + bolt + ''.join(groups) + '</svg>')
 # desktop: three tiles each side on a shallow arc
 W, H, cx, cy, bw, S = 1000, 340, 500, 165, 104, 60
@@ -292,7 +296,7 @@ out = out.replace(bento_src, bento, 1)
 
 # ── how it works: Donald's four steps (the template's classic timeline) ──
 STEPS = [('Request access', 'Drop us the email on your Bolt account below. We’ll be in touch with an invite.'),
-         ('Get your invite', 'You get a link that adds Bolt to Claude in one click, plus setup steps for Claude Code, Codex and Cursor.'),
+         ('Get your invite', 'You get a link that adds Bolt to Claude in one click, plus setup steps for Claude Code, Codex and Grok Build.'),
          ('Approve once', 'Sign in with your Bolt account in the browser and allow the connection. That’s the whole setup.'),
          ('Ask for a change', 'Open a project, say what you need, check the result, publish. Then tell us what worked and what didn’t.')]
 how = ('<section class="section how-section" id="how-it-works"> <div class="section-inner"> <div class="how-header dsa-reveal"> <p class="section-eyebrow eyebrow-scramble">Getting in</p> <h2 class="section-headline">Four steps to your first change</h2> <p class="section-sub">We’re inviting people in batches. Here’s what happens once you request access.</p> </div> '
@@ -302,7 +306,7 @@ how = ('<section class="section how-section" id="how-it-works"> <div class="sect
 sub1(r'<section class="section how-section section--bordered hm-steps uc2-hiw".*?</section>', how)
 
 # ── FAQ ──
-FAQ = [('Which assistants does it work with?', 'Claude, ChatGPT, Claude Code, Codex and Cursor. If it can add an MCP server, it can connect to Bolt.'),
+FAQ = [('Which assistants does it work with?', 'Claude, ChatGPT, Claude Code, Codex and Grok Build. If it can add an MCP server, it can connect to Bolt.'),
        ('Does it use my Bolt tokens?', 'Yes, the same way the app does. Asking for a change or starting a new project uses tokens from your plan. Reading projects, files and history is free, and every task tells you what it spent.'),
        ('Can it publish without asking me?', 'Publishing is its own step, and you choose preview or production each time. Assistants like Claude check with you before running anything marked as making changes, and publishing is marked that way. Nothing goes live until you say so.'),
        ('Which plan do I need?', 'Any paid Bolt plan during the beta. Free plans join at the public release.'),
@@ -318,7 +322,7 @@ sub1(r'(<p class="ms-faq-eyebrow eyebrow-scramble">FAQ</p>)\s*(</div>)', lambda 
 strip = ('<div class="card-form-strip is-carded js-hs-email-strip hm-closing-strip" id="request" data-hs-form="5e4c3bbf-7d84-450d-a81b-471bea85dee1"> <div class="card-strip-text"><p class="card-strip-sub">Request private beta access</p></div> '
          '<div class="hero-form-row"> <input type="email" class="hero-email-input" placeholder="Your work email" aria-label="Your work email"> <button class="hero-cta-button" type="submit"> <div class="btn-bg-hover"></div> <div class="btn-text-wrap"><div class="btn-text-inner"><span>Request access</span><span>Request access</span></div></div> </button> </div> </div>')
 sub1(r'(<section class="hm-closing"> <p class="footer-eyebrow eyebrow-scramble">)[^<]*(</p> <div class="dsa-reveal"><h2 class="footer-headline">)[^<]*(</h2></div> <p class="hm-closing-sub">)[^<]*(</p> )<div class="re-prompt-shell hm-closing-prompt">.*?</div> </div> (<ul class="hm-trust">).*?(</ul>)',
-     lambda m: m.group(1) + 'Want in?' + m.group(2) + 'Save your seat' + m.group(3) + 'Works with Claude, ChatGPT, Cursor, Codex and more. Send the email on your Bolt account and we’ll save you a seat in the beta.' + m.group(4) + strip + ' ' + m.group(5) + '<li>Private beta</li><li>No API keys required</li>' + m.group(6))
+     lambda m: m.group(1) + 'Want in?' + m.group(2) + 'Save your seat' + m.group(3) + 'Works with Claude, ChatGPT, Grok Build, Codex and more. Send the email on your Bolt account and we’ll save you a seat in the beta.' + m.group(4) + strip + ' ' + m.group(5) + '<li>Private beta</li><li>No API keys required</li>' + m.group(6))
 
 STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access strip sits where the closing band's prompt box was */
 .hm-closing-strip { width: min(640px, 100%); margin: 32px auto 0; }
@@ -416,6 +420,8 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-node-shadow { fill: rgba(5,10,30,0.28); }
 .mcp-node-ring { fill: none; stroke: #7cbfff; stroke-width: 1.5; opacity: 0; animation: mcp-tile-ping var(--dur, 3.4s) ease-out infinite; animation-delay: var(--del, 1.4s); }
 @keyframes mcp-tile-ping { 0%, 92% { opacity: 0; } 97% { opacity: 1; } 100% { opacity: 0; } }
+.mcp-term { fill: #1f2229; stroke: #fff; stroke-width: 1.5; }
+.mcp-term-txt { fill: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
 .mcp-node-tile { fill: #fff; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
 .mcp-node-box { fill: #0e1430; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
 .mcp-node-dot { fill: #fff; stroke: rgba(124,160,230,0.5); stroke-width: 1; filter: drop-shadow(0 6px 14px rgba(10,20,50,0.35)); }
