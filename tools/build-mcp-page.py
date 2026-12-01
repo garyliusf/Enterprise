@@ -121,7 +121,7 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
     R = bw / 2
     u = uid
     defs = ('<defs>'
-            '<radialGradient id="mcp-orb-%s" cx="50%%" cy="30%%" r="75%%"><stop offset="0" class="mcp-orb-a"/><stop offset="0.55" class="mcp-orb-b"/><stop offset="1" class="mcp-orb-c"/></radialGradient>'
+            '<radialGradient id="mcp-orb-%s" cx="50%%" cy="38%%" r="70%%"><stop offset="0" class="mcp-orb-a"/><stop offset="0.55" class="mcp-orb-b"/><stop offset="1" class="mcp-orb-c"/></radialGradient>'
             '<linearGradient id="mcp-rim-%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mcp-rim-a"/><stop offset="0.5" class="mcp-rim-b"/></linearGradient>'
             '<linearGradient id="mcp-bfill-%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" class="mcp-b-ice"/></linearGradient>'
             '</defs>') % (u, u, u)
@@ -129,7 +129,7 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-orbit"/>'
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
             '<circle cx="%g" cy="%g" r="%g" fill="url(#mcp-orb-%s)" class="mcp-bolt-box"/>'
-            '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="url(#mcp-rim-%s)" stroke-width="1.6"/>'
+            '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="url(#mcp-rim-%s)" stroke-width="1"/>'
             '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"><path fill-rule="evenodd" clip-rule="evenodd" d="%s" fill="url(#mcp-bfill-%s)"/></svg></g>') % (
         cx, cy, R + 13, cx, cy, R * 1.24, cx, cy, R, u, cx, cy, R - 2.5, u,
         cx - bw * 0.27, cy - bw * 0.27, bw * 0.54, bw * 0.54, B_VB, B_PATH, u)
@@ -340,13 +340,13 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-asked-cards { align-self: start; }
 .mcp-asked .unlocks-header { margin: 0; }
 .mcp-asked-cards { display: flex !important; flex-direction: column; gap: 20px; }
-.mcp-asked .unlock-card { transition: border-color .35s ease, background-color .35s ease; }
-.mcp-asked .unlock-card.is-current { border-color: #1488FC !important; background: linear-gradient(180deg, rgba(20,136,252,0.10), rgba(20,136,252,0.03)) !important; box-shadow: inset 0 0 0 1px rgba(20,136,252,0.35); }
+.mcp-asked .unlock-card { transition: border-color .35s ease, background-color .35s ease, box-shadow .35s ease; }
+.mcp-asked .unlock-card.is-current { border-color: #1488FC !important; background: linear-gradient(180deg, rgba(20,136,252,0.10), rgba(20,136,252,0.03)) !important; box-shadow: inset 0 0 0 1.5px #1488FC !important; }   /* the card's own edge goes blue (it has no border to recolour) */
 .mcp-asked .unlock-card.is-current .unlock-title { color: #4DA6FF; }
 html[data-theme="light"] .mcp-asked .unlock-card.is-current .unlock-title { color: #0b63c0; }
 .mcp-asked .unlock-card.is-current .unlock-icon { border-color: rgba(20,136,252,0.5); color: #4DA6FF; }
 html[data-theme="light"] .mcp-asked .unlock-card.is-current .unlock-icon { color: #1488FC; }
-@media (min-width: 1025px) { .mcp-asked .unlock-card { cursor: pointer; } .mcp-asked .unlock-card:focus-visible { outline: 2px solid #1488FC; outline-offset: 2px; } }
+@media (min-width: 1025px) { .mcp-asked .unlock-card { cursor: pointer; } .mcp-asked .unlock-card:focus { outline: none; } .mcp-asked .unlock-card:focus-visible { box-shadow: inset 0 0 0 1.5px #1488FC !important; }   /* one ring, on the card's edge — an outer outline read as a second border (Gary) */ }
 .mcp-window { position: sticky; top: max(calc(69px + 24px), calc(50vh - 190px)); border-radius: 12px; overflow: hidden; background: #0e0f12; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 30px 60px -28px rgba(10,20,40,0.55); color: #fff; }
 .mcp-window-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.07); background: #15161a; }
 .mcp-window-bar i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.16); flex: none; }
@@ -459,14 +459,14 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 @keyframes mcp-fade { to { opacity: 1; } }
 .mcp-node { transform-box: fill-box; transform-origin: center; animation: mcp-node-in .6s cubic-bezier(0.34,1.56,0.64,1) both; animation-delay: calc(1.05s + var(--i) * 0.1s); }
 @keyframes mcp-node-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
-.mcp-bolt-box { stroke: rgba(124,191,255,0.45); stroke-width: 1; }
-.mcp-orb-a { stop-color: #2a3a63; } .mcp-orb-b { stop-color: #111a33; } .mcp-orb-c { stop-color: #070a14; }
-.mcp-rim-a { stop-color: rgba(180,215,255,0.85); } .mcp-rim-b { stop-color: rgba(180,215,255,0); }
+.mcp-bolt-box { stroke: rgba(124,191,255,0.32); stroke-width: 1; }
+.mcp-orb-a { stop-color: #1b2646; } .mcp-orb-b { stop-color: #0f1630; } .mcp-orb-c { stop-color: #080b17; }
+.mcp-rim-a { stop-color: rgba(200,225,255,0.22); } .mcp-rim-b { stop-color: rgba(200,225,255,0); }   /* a whisper of top light, not a glossy rim (Gary: "looks cheap") */
 .mcp-b-ice { stop-color: #cfe3ff; }
 .mcp-bolt-orbit { fill: none; stroke: rgba(124,191,255,0.45); stroke-width: 1.4; stroke-dasharray: 1.5 7; stroke-linecap: round; transform-box: fill-box; transform-origin: center; animation: mcp-orbit 28s linear infinite; }
 @keyframes mcp-orbit { to { transform: rotate(360deg); } }
-html[data-theme="light"] .mcp-orb-a { stop-color: #5bb0ff; } html[data-theme="light"] .mcp-orb-b { stop-color: #1488FC; } html[data-theme="light"] .mcp-orb-c { stop-color: #0a5fc4; }
-html[data-theme="light"] .mcp-rim-a { stop-color: rgba(255,255,255,0.9); }
+html[data-theme="light"] .mcp-orb-a { stop-color: #3a9dff; } html[data-theme="light"] .mcp-orb-b { stop-color: #1488FC; } html[data-theme="light"] .mcp-orb-c { stop-color: #0a5fc4; }
+html[data-theme="light"] .mcp-rim-a { stop-color: rgba(255,255,255,0.3); }
 html[data-theme="light"] .mcp-b-ice { stop-color: #e6f1ff; }
 html[data-theme="light"] .mcp-bolt-orbit { stroke: rgba(20,100,220,0.5); }
 .mcp-bolt-ring { fill: none; stroke: rgba(124,191,255,0.4); stroke-width: 1.2; opacity: 0; animation: mcp-ring 2.6s ease-out infinite; animation-delay: 1.4s; transform-box: fill-box; transform-origin: center; }   /* its own slow breath: the lines arrive out of step */
