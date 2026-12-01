@@ -91,7 +91,9 @@ def tnode(tx, ty, S, i, name, path, color, uid, fs):
             g += '<circle cx="%g" cy="%g" r="%g" class="mcp-more-dot" style="--k:%d"/>' % (tx + k * S * 0.17, ty, S * 0.05, k + 1)
     else:
         vb, inner = logo_inner(path, uid)
+        g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-shadow"/>' % (tx - S / 2 + 2, ty - S / 2 + 8, S - 4, S - 4, S * 0.28)
         g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-tile"/>' % (tx - S / 2, ty - S / 2, S, S, S * 0.28)
+        g += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-node-ring"/>' % (tx - S / 2 - 3, ty - S / 2 - 3, S + 6, S + 6, S * 0.28 + 3)
         ic = S * 0.5
         g += '<svg x="%g" y="%g" width="%g" height="%g" viewBox="%s"%s>%s</svg>' % (tx - ic / 2, ty - ic / 2, ic, ic, vb, ' fill="%s"' % color if color else '', inner)
     g += '<text x="%g" y="%g" class="mcp-node-txt mcp-node-txt--under%s" text-anchor="middle" style="font-size:%gpx">%s</text>' % (tx, ty + S / 2 + fs + 8, ' mcp-node-txt--more' if path is None else '', fs, name)
@@ -111,7 +113,7 @@ def hub(W, H, cx, cy, bw, nodes, fs, uid, cls, S):
         more = t[1] is None
         paths.append('<path d="%s" class="mcp-line%s" pathLength="100" style="--i:%d"/>' % (d, ' mcp-line--more' if more else '', i))
         tm = '--dur:%gs;--del:%gs' % FLOW[i % len(FLOW)]
-        if not more: pulses.append('<path d="%s" class="mcp-pulse" pathLength="100" style="--i:%d;%s"/>' % (d, i, tm))
+        if not more: pulses.append('<path d="%s" class="mcp-pulse mcp-pulse--glow" pathLength="100" style="--i:%d;%s"/><path d="%s" class="mcp-pulse" pathLength="100" style="--i:%d;%s"/>' % (d, i, tm, d, i, tm))
         groups.append(tnode(tx, ty, S, i, t[0], t[1], t[2], uid + str(i), fs).replace('style="--i:%d"' % i, 'style="--i:%d;%s"' % (i, tm), 1))
     bolt = ('<g class="mcp-bolt"><rect x="%g" y="%g" width="%g" height="%g" rx="%g" class="mcp-bolt-box"/>'
             '<circle cx="%g" cy="%g" r="%g" class="mcp-bolt-ring"/>'
@@ -396,16 +398,19 @@ STYLE = '''<style id="mcp-page">/* Bolt MCP page (staging): the request-access s
 .mcp-hero-pills { display: inline-flex; gap: 18px; margin: 0 auto 24px; padding: 8px 16px; list-style: none; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
 .mcp-hero-pills li { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--sc-font-sans, sans-serif); color: #fff; }
 .mcp-hero-pills li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #7FDDC1; }
-.mcp-hub { width: 100%; margin-top: clamp(40px, 6vh, 64px); }
+.mcp-hub { width: 100%; margin-top: clamp(40px, 6vh, 64px); background: radial-gradient(circle at 50% 48.5%, rgba(20,136,252,0.32), rgba(20,136,252,0) 120px) no-repeat; }   /* Bolt's halo, static, outside the SVG */
+.mcp-hub.is-off * { animation-play-state: paused !important; }
 .mcp-hub-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .mcp-hub-svg--narrow { display: none; }
 @media (max-width: 640px) { .mcp-hub-svg--wide { display: none; } .mcp-hub-svg--narrow { display: block; max-width: 360px; margin: 0 auto; } }
 .mcp-line { fill: none; stroke: rgba(110,150,220,0.5); stroke-width: 1.5; }
-.mcp-pulse { fill: none; stroke: #7cbfff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 10 200; stroke-dashoffset: 0; opacity: 0; animation: mcp-pulse var(--dur, 3.4s) cubic-bezier(0.45,0,0.55,1) infinite; animation-delay: var(--del, 1.4s); filter: drop-shadow(0 0 4px rgba(124,191,255,0.9)); }
+.mcp-pulse { fill: none; stroke: #7cbfff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 10 200; stroke-dashoffset: 0; opacity: 0; animation: mcp-pulse var(--dur, 3.4s) cubic-bezier(0.45,0,0.55,1) infinite; animation-delay: var(--del, 1.4s); }
 @keyframes mcp-pulse { 0% { stroke-dashoffset: 0; opacity: 0; } 6% { opacity: 1; } 40% { stroke-dashoffset: -90; opacity: 1; } 46%, 54% { stroke-dashoffset: -90; opacity: 0; } 60% { opacity: 1; } 94% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-.mcp-node:not(:has(.mcp-node-tile--more)) .mcp-node-tile { animation: mcp-tile-ping var(--dur, 3.4s) ease-out infinite; animation-delay: var(--del, 1.4s); }
-@keyframes mcp-tile-ping { 0%, 92% { stroke: rgba(124,160,230,0.45); } 97% { stroke: rgba(124,191,255,1); } 100% { stroke: rgba(124,160,230,0.45); } }
-.mcp-node-tile { fill: #fff; stroke: rgba(124,160,230,0.45); stroke-width: 1; filter: drop-shadow(0 10px 22px rgba(5,10,30,0.45)); }
+.mcp-pulse--glow { stroke: rgba(124,191,255,0.35); stroke-width: 7; }
+.mcp-node-shadow { fill: rgba(5,10,30,0.28); }
+.mcp-node-ring { fill: none; stroke: #7cbfff; stroke-width: 1.5; opacity: 0; animation: mcp-tile-ping var(--dur, 3.4s) ease-out infinite; animation-delay: var(--del, 1.4s); }
+@keyframes mcp-tile-ping { 0%, 92% { opacity: 0; } 97% { opacity: 1; } 100% { opacity: 0; } }
+.mcp-node-tile { fill: #fff; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
 .mcp-node-box { fill: #0e1430; stroke: rgba(124,160,230,0.45); stroke-width: 1; }
 .mcp-node-dot { fill: #fff; stroke: rgba(124,160,230,0.5); stroke-width: 1; filter: drop-shadow(0 6px 14px rgba(10,20,50,0.35)); }
 .mcp-line--more { stroke-dasharray: 2 6; stroke-linecap: round; }
@@ -428,7 +433,7 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 @keyframes mcp-fade { to { opacity: 1; } }
 .mcp-node { transform-box: fill-box; transform-origin: center; animation: mcp-node-in .6s cubic-bezier(0.34,1.56,0.64,1) both; animation-delay: calc(1.05s + var(--i) * 0.1s); }
 @keyframes mcp-node-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
-.mcp-bolt-box { fill: #0b1020; stroke: rgba(124,191,255,0.55); stroke-width: 1.5; filter: drop-shadow(0 12px 30px rgba(20,136,252,0.45)); }
+.mcp-bolt-box { fill: #0b1020; stroke: rgba(124,191,255,0.55); stroke-width: 1.5; }
 .mcp-bolt-ring { fill: none; stroke: rgba(124,191,255,0.4); stroke-width: 1.2; opacity: 0; animation: mcp-ring 2.6s ease-out infinite; animation-delay: 1.4s; transform-box: fill-box; transform-origin: center; }   /* its own slow breath: the lines arrive out of step */
 @keyframes mcp-ring { 0% { opacity: 0; transform: scale(0.9); } 25% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1.32); } }
 @media (prefers-reduced-motion: reduce) { .mcp-pulse, .mcp-bolt-ring { animation: none; opacity: 0; } .mcp-node, .mcp-bolt, .mcp-line, .mcp-line--more { animation: none; opacity: 1; stroke-dashoffset: 0; } }
@@ -500,6 +505,11 @@ html[data-theme="dark"] .mcp-node-txt--under { fill: #fff; }
 '''
 out = out.replace('</head>', STYLE + '</head>', 1)
 SCRIPT = """<script id="mcp-page-js">
+/* the hub animates only while it is on screen (an offscreen SVG repainting every frame made the sticky nav drop a frame) */
+(function () {
+  var hub = document.querySelector('.mcp-hub'); if (!hub || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (es) { hub.classList.toggle('is-off', !es[0].isIntersecting); }).observe(hub);
+})();
 /* the request card at the reading line drives the pinned chat (desktop only: the chat is hidden below 1025) */
 (function () {
   var cards = [].slice.call(document.querySelectorAll('.mcp-asked-cards .unlock-card'));
