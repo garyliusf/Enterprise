@@ -447,6 +447,8 @@ html[data-theme="light"] .mcp-line { stroke: rgba(14,40,100,0.42); stroke-width:
 html[data-theme="light"] .mcp-pulse { stroke: #1488FC; }
 html[data-theme="light"] .mcp-pulse--glow { stroke: rgba(20,136,252,0.28); }
 html[data-theme="light"] .mcp-node-ring { stroke: #1488FC; }
+html[data-theme="light"] .mcp-bolt-ring { stroke: rgba(20,136,252,0.75); stroke-width: 1.8; }
+html[data-theme="light"] .mcp-bolt-box { stroke: rgba(20,136,252,0.6); }
 .mcp-node-tile--more { fill: rgba(124,160,230,0.08); stroke: rgba(124,160,230,0.6); stroke-dasharray: 4 4; filter: none; }
 .mcp-more-dot { fill: rgba(124,160,230,0.9); stroke: none; transform-box: fill-box; transform-origin: center; animation: mcp-more-dot 1.6s ease-in-out infinite; animation-delay: calc(var(--k) * 0.16s); }
 /* typing-style wave: each dot lifts and brightens in turn, then the three rest together (Gary) */
